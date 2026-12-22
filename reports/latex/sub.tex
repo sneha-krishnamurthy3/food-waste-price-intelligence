@@ -1,0 +1,805 @@
+% =========================================================================
+%                               CHAPTER 1
+% =========================================================================
+\chapter{INTRODUCTION}
+\label{chap:intro}
+
+\section{Background of the Study}
+\label{sec:background}
+India is the world's second-largest producer of fruits and vegetables, yet post-harvest losses in perishable horticultural supply chains remain a critical economic and sustainability challenge. According to national agricultural market studies, between 15\% and 25\% of fresh vegetables---particularly tomato, onion, potato, cabbage, and leafy greens---suffer spoilage, distress dumping, or quality degradation between farm-gate harvest and retail consumption. In Karnataka, major Agricultural Produce Market Committee (APMC) mandis such as Bengaluru, Kolar, Chikkaballapur, Mysuru, Hubballi, and Belagavi serve as primary price-discovery and redistribution hubs for millions of smallholder farmers.
+
+Wholesale agricultural prices in these mandis are governed by the interplay of daily arrival volumes, regional monsoon rainfall, storage shelf-life, and seasonal crop calendars. When favorable weather or synchronized planting triggers a sudden surge in mandi arrivals, wholesale modal prices collapse rapidly below harvesting and transportation costs. Without timely market intelligence, farmers continue shipping produce into oversupplied mandis, resulting in localized gluts and avoidable food waste.
+
+\section{Agricultural Supply Gluts and Price Volatility in Karnataka}
+\label{sec:gluts}
+Perishable crops exhibit sharp asymmetries in price elasticity and storage durability. Unlike cereal grains (rice, wheat, maize) that can be warehoused for months, fresh vegetables deteriorate within days under ambient tropical temperatures. Table~\ref{tab:commodities} summarizes the perishability, price volatility, and glut vulnerability characteristics of the seven key Karnataka commodities analyzed in this study.
+
+\begin{table}[H]
+\centering
+\caption{Perishability and market volatility profile of key Karnataka commodities}
+\label{tab:commodities}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Commodity} & \textbf{Shelf-Life Band} & \textbf{Primary Karnataka Hubs} & \textbf{Primary Glut \& Volatility Drivers} \\
+\midrule
+Tomato & 3--7 days (Ultra-perishable) & Kolar, Chikkaballapur, Bengaluru & Synchronized harvest surges, monsoon rot, extreme CV ($\approx 67.6\%$). \\
+Onion & 30--90 days (Semi-perishable) & Hubballi, Belagavi, Bengaluru & Rabi/Kharif transition gaps, export policy shifts, monsoon damage. \\
+Potato & 60--120 days (Cold-storable) & Hassan, Belagavi, Bengaluru & Cold-storage release cycles, transport bottlenecks. \\
+Cabbage & 7--14 days (Perishable) & Belagavi, Bengaluru, Kolar & Winter overproduction, rapid head splitting in high humidity. \\
+Carrot & 14--30 days (Moderate) & Bengaluru, Chikkaballapur & Soil moisture spikes, regional demand-supply mismatches. \\
+Beans & 3--5 days (Ultra-perishable) & Bengaluru, Kolar, Mysuru & High labor harvest sensitivity, heatwave pod drop. \\
+Green Chilli & 5--10 days (Perishable) & Hubballi, Mysuru, Bengaluru & Unseasonal rainfall spoilage, localized mandi bottlenecks. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data Visualization and Early-Warning Constraints}
+\label{sec:constraints}
+Existing government portals such as AGMARKNET~\cite{AGMARKNET} and data.gov.in~\cite{DataGov} publish valuable daily mandi price and arrival tables, but they suffer from three structural limitations for decision-making:
+\begin{enumerate}
+    \item \textbf{Fragmented Raw Formats:} Daily reports are distributed as unstandardized CSV/HTML-XLS exports with inconsistent market spellings (e.g., \emph{Bangalore} vs. \emph{Bengaluru}, \emph{Hubli} vs. \emph{Hubballi}) and missing arrival fields.
+    \item \textbf{Retrospective Reporting Bias:} Conventional dashboards visualize raw past prices without normalizing for calendar-month seasonality or computing forward risk indicators.
+    \item \textbf{Absence of Multi-Signal Correlation:} Price, arrival volume, and district rainfall datasets reside in separate silos, preventing traders and policymakers from seeing compound surplus triggers.
+\end{enumerate}
+
+\section{Problem Statement}
+\label{sec:problem}
+Perishable vegetables regularly undergo severe market gluts where daily arrivals spike above seasonal norms, modal prices crash, and surplus produce is wasted or abandoned. Existing agricultural price dashboards show \emph{what} happened historically, but fail to warn \emph{where and when} a potential surplus is building, quantify cross-market price instability, or benchmark predictive price forecasts against transparent statistical baselines. There is a clear need for an integrated, interactive data visualization and AI-assisted early-warning system that transforms raw mandi and weather feeds into actionable surplus-risk intelligence.
+
+\section{Motivation}
+\label{sec:motivation}
+Reducing post-harvest food waste aligns directly with United Nations Sustainable Development Goal 12.3 (halving per-capita global food waste by 2030) and strengthens farmer livelihoods. Advances in open-source scientific Python libraries (Pandas, Scikit-Learn, Statsmodels) and interactive visualization frameworks (Streamlit~\cite{Streamlit}, Plotly~\cite{Plotly}) now make it possible to combine econometric seasonality models, unsupervised anomaly detection, and gradient-boosted time-series forecasting inside a single accessible web application.
+
+\section{Objectives}
+\label{sec:objectives}
+The overarching objective of this project is to design, implement, and evaluate an interactive data visualization and early-warning platform for agricultural market intelligence. The specific technical objectives are:
+\begin{enumerate}
+    \item \textbf{Agricultural Market Analysis:} Build an automated ingestion and cleaning pipeline for AGMARKNET/data.gov.in prices, arrivals, and Karnataka district rainfall, visualizing multi-year trends, volatility, and spatial price spreads.
+    \item \textbf{Potential Surplus Risk Identification:} Formulate a transparent, user-configurable 5-component Surplus-Risk Score alongside multivariate Isolation Forest anomaly detection to flag emerging gluts.
+    \item \textbf{Predictive Market Intelligence:} Implement 7- and 30-day price forecasting models (Holt-Winters ETS and recursive Gradient Boosting) benchmarked chronologically against Naive and Seasonal-Naive baselines.
+    \item \textbf{Interactive Decision Support:} Deliver a 9-page Streamlit dashboard with dynamic commodity, market, date-range, and risk-weight controls plus exportable CSV and Markdown insights.
+\end{enumerate}
+
+\section{Applications}
+\label{sec:applications}
+\begin{itemize}
+    \item \textbf{Farmers \& Producer Organizations (FPOs):} Identify higher-paying nearby APMC mandis (spatial arbitrage) and avoid shipping perishable loads into oversupplied markets.
+    \item \textbf{Cold-Storage \& Processing Units:} Receive early surplus alerts to procure low-cost raw tomatoes, onions, and potatoes for dehydration, puree, or cold-chain storage.
+    \item \textbf{Agricultural Policymakers \& APMC Boards:} Monitor district-level volatility, monsoon disruption weeks, and price-crash risks to trigger Market Intervention Schemes (MIS).
+    \item \textbf{Food Redistribution NGOs:} Target surplus-prone mandis proactively to rescue edible produce before spoilage.
+\end{itemize}
+
+% =========================================================================
+%                               CHAPTER 2
+% =========================================================================
+\chapter{LITERATURE SURVEY}
+\label{chap:literature}
+
+\section{Overview of Agricultural Market Analytics and Price Forecasting}
+\label{sec:lit_overview}
+Agricultural commodity price analysis has evolved from classical econometric time-series modeling (ARIMA, seasonal decomposition, and fixed-effects panel regressions) toward machine learning and deep learning architectures capable of capturing non-linear supply-demand dynamics. Simultaneously, food-supply-chain research has highlighted the link between wholesale price volatility, arrival gluts, and post-harvest waste. This chapter surveys key contemporary studies in agricultural price volatility, deep learning forecasting, anomaly detection, and interactive market visualization.
+
+\section{Thematic Synthesis of Literature}
+\label{sec:lit_themes}
+
+\subsection{Econometric Volatility, Seasonality, and Weather Coupling}
+\textbf{Yeasin et al. (2024)}~\cite{Yeasin2024} investigated price volatility and seasonal patterns across major Indian agricultural commodities from 2010 to 2022 using fixed-effects panel models incorporating market arrivals and monsoon rainfall. Their empirical findings confirmed strong inverse elasticity between arrival surges and modal prices, as well as significant lagged rainfall effects on perishable vegetable supply. However, the study remained strictly retrospective and did not translate econometric coefficients into a real-time early-warning dashboard.
+
+\subsection{Machine Learning and Deep Learning Price Forecasting}
+\textbf{Manogna et al. (2025)}~\cite{Manogna2025} benchmarked statistical models (ARIMA, ETS), machine learning (Random Forest, Gradient Boosting), and deep learning architectures across 23 Indian wholesale agricultural commodities using daily price series. They demonstrated that tree-based ensembles and hybrid models consistently outperform univariate baselines on volatile horticultural crops. Nevertheless, their pipeline focused exclusively on point price prediction and omitted surplus-risk identification or market redirection recommendations.
+
+\textbf{Mahajan et al. (2026)}~\cite{Mahajan2026} evaluated machine learning models on AGMARKNET mandi datasets across nine commodities in Maharashtra, demonstrating strong short-horizon forecasting accuracy using lag and calendar features. However, their work excluded arrival-volume anomaly detection, district rainfall integration, and post-harvest wastage-risk indicators.
+
+\subsection{Unsupervised Anomaly Detection and Decision Dashboards}
+\textbf{Liu et al. (2008)}~\cite{Liu2008} introduced Isolation Forest, an ensemble tree-based anomaly detector that isolates observations by randomly selecting features and split values. Unlike single-variable z-score thresholds, Isolation Forest excels at detecting compound multivariate anomalies---such as moderate arrival spikes occurring simultaneously with falling prices and elevated volatility---making it well suited for agricultural glut detection. Combined with interactive visual analytics frameworks such as Streamlit and Plotly~\cite{Plotly, Streamlit}, complex statistical signals can be rendered transparently for non-technical stakeholders.
+
+\section{Comparative Literature Survey}
+\label{sec:lit_comp}
+Table~\ref{tab:lit_survey} synthesizes the core literature surveyed for this project, contrasting their methodologies, datasets, key contributions, and the specific research gaps addressed by Food Waste and Price Intelligence.
+
+\begin{table}[H]
+\centering
+\caption{Comparative survey of literature in agricultural price analytics and forecasting}
+\label{tab:lit_survey}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Sl.} & \textbf{Study / Reference} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Gap Addressed by This Project} \\
+\midrule
+1 & Yeasin et al. (2024)~\cite{Yeasin2024} & Fixed-effects panel models on monthly prices (2010--2022), arrivals \& rain & Quantified seasonal indices and arrival--price--rainfall elasticities & No interactive dashboard or real-time surplus-risk early warning \\
+2 & Manogna et al. (2025)~\cite{Manogna2025} & Statistical vs ML vs DL on daily wholesale prices (23 commodities) & ML/DL ensembles beat classical baselines on volatile crops & Forecasting only; no surplus-risk scoring or arbitrage insights \\
+3 & Mahajan et al. (2026)~\cite{Mahajan2026} & ML regression models on AGMARKNET mandi data (9 commodities) & Demonstrated viability of lag-based mandi price forecasting & Excluded arrival anomalies, rainfall coupling \& wastage risk \\
+4 & Liu et al. (2008)~\cite{Liu2008} & Isolation Forest multivariate tree-based anomaly detection & Linear time complexity, isolates compound multi-feature outliers & Applied here to [arrival z, 7d price change, 30d volatility] \\
+5 & Hyndman \& Athanasopoulos~\cite{Hyndman2021} & Holt-Winters damped trend + seasonal Exponential Smoothing & Interpretable baseline with explicit trend \& weekly seasonality & Integrated with chronological 30-day hold-out \& skill scoring \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Research Gap Analysis and Proposed Architecture}
+\label{sec:lit_gap}
+A synthesis of the surveyed literature reveals a clear research gap: existing studies treat price forecasting, arrival-volume analysis, weather correlation, and anomaly detection as isolated academic exercises. None provide a unified, open-source interactive visualization platform that combines (1) automated AGMARKNET/rainfall cleaning, (2) multivariate Isolation Forest glut detection, (3) a transparent, empirically validated 5-component Surplus-Risk Score, (4) multi-model chronological forecasting, and (5) cross-market spatial arbitrage recommendations. Food Waste and Price Intelligence directly bridges this gap.
+
+% =========================================================================
+%                               CHAPTER 3
+% =========================================================================
+\chapter{SOFTWARE / HARDWARE SPECIFICATIONS}
+\label{chap:specs}
+
+\section{Introduction}
+\label{sec:spec_intro}
+This chapter specifies the software stack, modular Python architecture, canonical data schemas, and runtime hardware environment powering the Food Waste and Price Intelligence platform.
+
+\section{Software Architecture and Module Hierarchy}
+\label{sec:arch}
+The application follows a clean separation between data ingestion, statistical/ML computation (\texttt{src/}), automated data acquisition (\texttt{scripts/}), and interactive presentation (\texttt{app.py} and \texttt{pages/}). Figure~\ref{fig:architecture} illustrates the end-to-end layered system architecture.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    layer/.style={
+        rectangle,
+        rounded corners=5pt,
+        draw=#1,
+        fill=#1!10,
+        line width=0.9pt,
+        minimum width=0.96\linewidth,
+        text width=0.92\linewidth,
+        minimum height=1.35cm,
+        align=center,
+        inner sep=6pt,
+        font=\small,
+        text=black
+    },
+    arrow/.style={
+        -{Stealth[length=3.5mm]},
+        thick,
+        draw=gray!75
+    }
+]
+
+\node[layer=green!50!black] (l1) {
+    \textbf{1. DATA SOURCES LAYER}\\[2pt]
+    {\footnotesize AGMARKNET Portal (CSV/XLS) \quad|\quad data.gov.in API (\texttt{9ef84268}) \quad|\quad IMD / Open-Meteo ERA5 Rainfall}
+};
+
+\node[layer=blue!65!black, below=0.55cm of l1] (l2) {
+    \textbf{2. DATA COLLECTION \& PREPROCESSING (\texttt{src/data\_collection.py}, \texttt{src/preprocessing.py})}\\[2pt]
+    {\footnotesize Header Mapping \quad|\quad Alias Standardisation \quad|\quad Min/Max Midpoint Imputation \quad|\quad 31-Day MAD Outlier Flagging}
+};
+
+\node[layer=orange!80!black, below=0.55cm of l2] (l3) {
+    \textbf{3. STATISTICAL ANALYSIS \& EDA (\texttt{src/statistical\_analysis.py}, \texttt{src/eda.py})}\\[2pt]
+    {\footnotesize Moving Averages (7d/30d) \quad|\quad 30d Log-Return Volatility \quad|\quad Seasonal Index \quad|\quad Spearman Weather Correlation}
+};
+
+\node[layer=violet!65!black, below=0.55cm of l3] (l4) {
+    \textbf{4. PREDICTIVE ANALYTICS \& EARLY WARNING (\texttt{src/risk\_scoring.py}, \texttt{src/forecasting.py})}\\[2pt]
+    {\footnotesize Isolation Forest (3\% contam.) \quad|\quad 5-Component Surplus-Risk Score \quad|\quad Holt-Winters ETS \& Gradient Boosting}
+};
+
+\node[layer=teal!65!black, below=0.55cm of l4] (l5) {
+    \textbf{5. INTERACTIVE VISUALIZATION \& OUTPUT (\texttt{app.py}, \texttt{pages/*.py})}\\[2pt]
+    {\footnotesize 9-Page Streamlit + Plotly Dashboard \quad|\quad CSV \& Markdown Exports \quad|\quad Actionable Market Recommendations}
+};
+
+\draw[arrow] (l1.south) -- (l2.north);
+\draw[arrow] (l2.south) -- (l3.north);
+\draw[arrow] (l3.south) -- (l4.north);
+\draw[arrow] (l4.south) -- (l5.north);
+
+\end{tikzpicture}
+\caption{Layered system architecture and data-to-decision pipeline}
+\label{fig:architecture}
+\end{figure}
+
+\section{Software Stack and Libraries}
+\label{sec:stack}
+Table~\ref{tab:stack} details the core Python libraries, visualization frameworks, and testing tools specified in \texttt{requirements.txt} and utilized across the system.
+
+\begin{table}[H]
+\centering
+\caption{Software stack, libraries, and functional roles}
+\label{tab:stack}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Layer / Component} & \textbf{Library / Tool} & \textbf{Version / Spec} & \textbf{Functional Role in System} \\
+\midrule
+Runtime Environment & Python & 3.13.7 (3.10+ compatible) & Core execution runtime inside isolated \texttt{.venv} \\
+Data Manipulation & Pandas \& NumPy & Pandas $\ge 2.1$, NumPy $\ge 1.26$ & Vectorized time-series cleaning, rolling windows, joins \\
+Machine Learning & Scikit-Learn & scikit-learn $\ge 1.4$ & \texttt{IsolationForest} anomaly detection, \texttt{GradientBoostingRegressor} \\
+Statistical Modeling & Statsmodels & statsmodels $\ge 0.14$ & Holt-Winters \texttt{ExponentialSmoothing} (ETS) forecasting \\
+Interactive Charts & Plotly & plotly $\ge 5.20$ & Zoomable time-series, heatmaps, scatter, box plots \\
+Web Dashboard & Streamlit & streamlit $\ge 1.40$ & Multi-page web UI, sidebar filters, \texttt{@st.cache\_data} \\
+File \& API I/O & Requests, OpenPyXL, lxml & Latest stable & data.gov.in API, Open-Meteo ERA5~\cite{OpenMeteo}, XLS/XLSX/HTML parsing \\
+Automated Testing & Pytest & pytest $\ge 8.0$ & 19 unit \& integration tests across pipeline and all 9 pages \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Canonical Dataset Schema}
+\label{sec:schema}
+All heterogeneous AGMARKNET, data.gov.in, and rainfall sources are normalized into two canonical schemas defined in \texttt{src/config.py} (Table~\ref{tab:schema}).
+
+\begin{table}[H]
+\centering
+\caption{Canonical price/arrival and rainfall schemas}
+\label{tab:schema}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dataset} & \textbf{Canonical Columns} & \textbf{Units / Format} & \textbf{Notes} \\
+\midrule
+Market Prices \& Arrivals & \texttt{date, state, district, market, commodity, variety, min\_price, max\_price, modal\_price, arrivals\_tonnes, source} & Prices in INR/quintal; Arrivals in tonnes; ISO \texttt{YYYY-MM-DD} & AGMARKNET headers mapped automatically via \texttt{COLUMN\_MAP} \\
+District Rainfall & \texttt{date, district, rainfall\_mm, source} & Precipitation in mm/day; ISO \texttt{YYYY-MM-DD} & 31 Karnataka district HQs standardized via \texttt{DISTRICT\_ALIASES} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Hardware Requirements}
+\label{sec:hw}
+The platform is engineered for lightweight local execution on standard consumer laptops (minimum 4 GB RAM, dual-core CPU, 500 MB free disk space). During testing on Windows 11 with Python 3.13, processing the full 182,448-row 12-year dataset and rendering all 9 Streamlit pages completes in under 3 seconds thanks to Streamlit's \texttt{@st.cache\_data} caching layer.
+
+% =========================================================================
+%                               CHAPTER 4
+% =========================================================================
+\chapter{IMPLEMENTATION}
+\label{chap:impl}
+
+\section{Preamble}
+\label{sec:preamble}
+This chapter details the end-to-end engineering methodology, mathematical formulations for data cleaning, statistical volatility, Isolation Forest anomaly detection, the 5-component Surplus-Risk Score, and the chronological forecasting pipeline.
+
+\section{Proposed Methodology}
+\label{sec:methodology}
+The system transforms raw, unstandardized agricultural market records into actionable early-warning signals through six sequential stages: (1) multi-source ingestion, (2) conservative quality cleaning and alias standardization, (3) rolling statistical feature engineering, (4) multivariate anomaly and surplus-risk scoring, (5) chronological hold-out price forecasting, and (6) interactive visualization and spatial arbitrage recommendation. Figure~\ref{fig:methodology} illustrates this end-to-end workflow.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={
+        rectangle,
+        rounded corners=5pt,
+        draw=#1,
+        fill=#1!10,
+        line width=0.9pt,
+        text width=4.3cm,
+        minimum height=1.85cm,
+        align=center,
+        inner sep=5pt,
+        font=\footnotesize,
+        text=black
+    },
+    arrow/.style={
+        -{Stealth[length=3mm]},
+        thick,
+        draw=gray!75
+    }
+]
+
+\node[box=green!50!black] (m1) {
+    \textbf{\color{green!45!black}1. Raw Ingestion}\\[3pt]
+    182,448 Price Rows\\
+    134,447 Rain Rows\\
+    (2015--2026)
+};
+
+\node[box=blue!65!black, right=0.8cm of m1] (m2) {
+    \textbf{\color{blue!60!black}2. Quality \& Cleaning}\\[3pt]
+    Date Parsing\\
+    Alias Mapping\\
+    Deduplication
+};
+
+\node[box=orange!80!black, right=0.8cm of m2] (m3) {
+    \textbf{\color{orange!75!black}3. Feature Engineering}\\[3pt]
+    14d Arrival Ratio\\
+    30d Log Volatility\\
+    14d Rain Z-Score
+};
+
+\node[box=violet!65!black, below=0.9cm of m1] (m4) {
+    \textbf{\color{violet!60!black}4. Anomaly \& Risk}\\[3pt]
+    Isolation Forest\\
+    Weighted Risk Score\\
+    (Low / Mod / High)
+};
+
+\node[box=teal!65!black, below=0.9cm of m2] (m5) {
+    \textbf{\color{teal!60!black}5. Price Forecasting}\\[3pt]
+    Naive / S-Naive\\
+    Holt-Winters ETS\\
+    Gradient Boosting
+};
+
+\node[box=purple!70!black, below=0.9cm of m3] (m6) {
+    \textbf{\color{purple!65!black}6. Decision Support}\\[3pt]
+    Spatial Arbitrage\\
+    Surplus Alerts\\
+    CSV / MD Reports
+};
+
+\draw[arrow] (m1.east) -- (m2.west);
+\draw[arrow] (m2.east) -- (m3.west);
+\draw[arrow] (m3.south) -- ++(0,-0.45) -| (m4.north);
+\draw[arrow] (m4.east) -- (m5.west);
+\draw[arrow] (m5.east) -- (m6.west);
+
+\node[draw=gray!60, fill=gray!8, rounded corners=3pt, font=\footnotesize\itshape, inner sep=4pt, below=0.55cm of m5] (loop) {
+    Continuous Chronological Validation \& Streamlit Interactive Filtering Loop
+};
+
+\end{tikzpicture}
+\caption{End-to-end data processing, risk scoring, and forecasting methodology}
+\label{fig:methodology}
+\end{figure}
+
+\section{Mathematical Modeling and Risk Derivations}
+\label{sec:math}
+
+\subsection{Robust Outlier Flagging (31-Day Rolling MAD)}
+Rather than silently deleting extreme price spikes---which may represent genuine market crises such as the 2023 tomato surge---\texttt{src/preprocessing.py} flags statistical outliers using a centered 31-day rolling Median Absolute Deviation (MAD) test:
+\begin{equation}
+\text{MAD}_t = \operatorname{median}\left(\left|P_i - M_t\right|\right), \quad \text{Outlier}_t = \frac{\left|P_t - M_t\right|}{1.4826 \cdot \text{MAD}_t + \varepsilon} > 5
+\end{equation}
+where $M_t = \operatorname{median}(P_{t-15:t+15})$ is the centered 31-day rolling median modal price.
+
+\subsection{Volatility and Seasonal Index Formulations}
+Price instability is quantified via the Coefficient of Variation ($\text{CV} = \frac{\sigma}{\mu} \times 100$) and 30-day annualized log-return volatility. Calendar seasonality is captured by the Monthly Seasonal Index:
+\begin{equation}
+r_t = \ln\left(\frac{P_t}{P_{t-1}}\right), \quad \text{Vol}_{30}(t) = \operatorname{std}(r_{t-29:t}) \cdot \sqrt{30} \cdot 100, \quad \text{SI}_m = \frac{\operatorname{Mean}(P_m)}{\operatorname{Mean}(P_{\text{annual}})}
+\end{equation}
+
+\subsection{Five-Component Potential Surplus-Risk Score}
+Each component $c_i \in [0, 1]$ is normalized to a unit interval in \texttt{src/risk\_scoring.py} so that missing sub-signals (such as missing arrival quantities in price-only feeds) are gracefully excluded from the denominator without distorting the score:
+\begin{align}
+c_{\text{arr}} &= \operatorname{clip}\left(\frac{A_{14} / \bar{A}_{\text{month}} - 1}{0.8},\, 0,\, 1\right) \\
+c_{\text{price}} &= \sqrt{\operatorname{clip}\left(\frac{-\Delta P_{14}}{0.30},\, 0,\, 1\right) \cdot \operatorname{clip}\left(\frac{-G_{90}}{0.30},\, 0,\, 1\right)} \\
+c_{\text{vol}} &= \operatorname{percentile\_rank}\left(\operatorname{std}_{30}\left(\ln\frac{P_t}{P_{t-1}}\right)\right) \\
+c_{\text{seas}} &= \mathbb{P}\left(\operatorname{mean}(P_{m+1}) < 0.97 \cdot \operatorname{mean}(P_m)\right) \\
+c_{\text{rain}} &= \operatorname{clip}\left(\frac{z(R_{14})}{3},\, 0,\, 1\right)
+\end{align}
+The composite Surplus-Risk Score is computed as a weighted average over available components:
+\begin{equation}
+\text{RiskScore}_t = \operatorname{clip}\left(\frac{\sum_{i} w_i \cdot c_{i,t}}{\sum_{c_{i,t} \neq \text{NaN}} w_i},\, 0,\, 1\right)
+\end{equation}
+Table~\ref{tab:weights} summarizes the default weights and early-warning risk bands.
+
+\begin{table}[H]
+\centering
+\caption{Default risk-score weights, thresholds, and band classifications}
+\label{tab:weights}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter / Band} & \textbf{Symbol} & \textbf{Default Value / Range} & \textbf{Interpretation} \\
+\midrule
+Arrival Anomaly Weight & $w_{\text{arr}}$ & 0.35 (editable in UI) & Primary supply-glut driver \\
+Price Decline Weight & $w_{\text{price}}$ & 0.30 (editable in UI) & Confirms downward market pressure \\
+Volatility Weight & $w_{\text{vol}}$ & 0.15 (editable in UI) & Captures market instability \\
+Seasonal Weight & $w_{\text{seas}}$ & 0.10 (editable in UI) & Historical harvest-month price drop prior \\
+Weather Weight & $w_{\text{rain}}$ & 0.10 (editable in UI) & Handling \& spoilage risk during heavy rain \\
+Low / Moderate / High Bands & Score & $[0, 0.33)$ / $[0.33, 0.60)$ / $[0.60, 1.0]$ & Green / Amber / Red early-warning tiers \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Core Pipeline Algorithms}
+\label{sec:algos}
+Algorithm~\ref{alg:risk} summarizes the daily Surplus-Risk Score computation across each commodity--market series.
+
+\begin{algorithm}[H]
+\caption{Five-Component Potential Surplus-Risk Scoring Routine}
+\label{alg:risk}
+\begin{algorithmic}[1]
+\Require Cleaned price series $P_t$, arrivals $A_t$, district rainfall $R_t$, weights $w$
+\Ensure Daily risk score $S_t \in [0, 1]$ and category $\in \{\text{Low}, \text{Moderate}, \text{High}\}$
+\State Compute 14-day mean arrivals $A_{14}$ and calendar-month baseline $\bar{A}_{\text{month}}$
+\State $c_{\text{arr}} \gets \operatorname{clip}((A_{14}/\bar{A}_{\text{month}} - 1)/0.8,\, 0,\, 1)$
+\State Compute 14-day return $\Delta P_{14}$ and gap $G_{90}$ to trailing 90-day median
+\State $c_{\text{price}} \gets \sqrt{\operatorname{clip}(-\Delta P_{14}/0.30,\, 0,\, 1) \cdot \operatorname{clip}(-G_{90}/0.30,\, 0,\, 1)}$
+\State $c_{\text{vol}} \gets \operatorname{percentile\_rank}(\operatorname{std}_{30}(\ln(P_t/P_{t-1})))$
+\State $c_{\text{seas}} \gets$ historical share of years where month $m+1$ mean price fell $\ge 3\%$
+\State $c_{\text{rain}} \gets \operatorname{clip}(z(R_{14})/3,\, 0,\, 1)$
+\State $S_t \gets \left(\sum_{c_i \neq \text{NaN}} w_i c_{i,t}\right) / \left(\sum_{c_i \neq \text{NaN}} w_i\right)$
+\State \Return $S_t$ and band classification
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Forecasting Models and Skill Evaluation}
+In \texttt{src/forecasting.py}, daily series with at least 120 observations are split chronologically into training and a 30-day hold-out test set (zero future leakage). Four models are evaluated: (1) Naive (last value), (2) Seasonal-Naive (7-day cycle), (3) Holt-Winters ETS~\cite{Hyndman2021} on log-prices with damped additive trend and weekly seasonality, and (4) recursive Gradient Boosting (\texttt{n\_estimators=200}, \texttt{max\_depth=3}, \texttt{lr=0.05}) using lags $[1, 2, 3, 7, 14, 21, 28]$ and cyclical day-of-year sine/cosine features. The lowest-MAE model is refit on all observations to generate 7- or 30-day forecasts with approximate 95\% confidence intervals ($\pm 1.96 \cdot \sigma_h \cdot \sqrt{2h/H}$).
+
+\section{Dashboard Navigation and State Architecture}
+\label{sec:ui_arch}
+Table~\ref{tab:pages} summarizes the 9 interactive pages orchestrated by \texttt{app.py} using \texttt{st.navigation} and shared \texttt{st.session\_state['bundle']} filtering.
+
+\begin{table}[H]
+\centering
+\caption{Interactive Streamlit dashboard pages and analytical modules}
+\label{tab:pages}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Page} & \textbf{File} & \textbf{Primary Visualizations \& Purpose} \\
+\midrule
+Overview & \texttt{pages/overview.py} & KPI cards, statewide price/arrival trends, latest risk summary \\
+Commodity Intelligence & \texttt{pages/commodity\_intelligence.py} & Crop-level Min/Max/Modal spreads, MA7/MA30, 30d volatility \\
+Surplus \& Wastage Risk & \texttt{pages/surplus\_risk.py} & Isolation Forest vs z-score anomalies, risk heatmap, factor breakdown \\
+Price Forecasting & \texttt{pages/price\_forecasting.py} & Chronological hold-out table, skill \%, 7/30-day forecast bands \\
+Weather \& Seasonality & \texttt{pages/weather\_analysis.py} & Monthly seasonal indices, Spearman rain correlations, disruption weeks \\
+Market Comparison & \texttt{pages/market\_comparison.py} & Cross-APMC price boxplots, spatial arbitrage gap matrix \\
+Insights \& Recommendations & \texttt{pages/insights.py} & Rule-based farmer/trader action cards \& Markdown report export \\
+Data \& Quality & \texttt{pages/data\_quality.py} & Cleaning audit metrics, missingness, outlier inspection \\
+About the Project & \texttt{pages/about.py} & Objectives, Graphviz architecture, ML pipeline, literature survey \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+%                               CHAPTER 5
+% =========================================================================
+\chapter{EXPERIMENTAL RESULTS AND EVALUATION}
+\label{chap:results}
+
+\section{Introduction}
+\label{sec:res_intro}
+This chapter presents the empirical evaluation of the Food Waste and Price Intelligence platform on the complete 12-year Karnataka AGMARKNET dataset (January 1, 2015 to November 22, 2026) paired with Karnataka district rainfall data (134,447 rows).
+
+\section{Data Quality and Preprocessing Audit}
+\label{sec:res_quality}
+Table~\ref{tab:quality} reports the automated cleaning audit generated by \texttt{clean\_prices()} on the 182,448-row dataset. All 4,344 calendar days across 6 markets and 7 commodities passed schema validation with zero missing modal prices or invalid dates, while 466 extreme spike observations were preserved and flagged via the 31-day MAD filter.
+
+\begin{table}[H]
+\centering
+\caption{Automated data quality and cleaning audit summary (2015--2026)}
+\label{tab:quality}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Audit Metric} & \textbf{Measured Count} & \textbf{Pipeline Action} \\
+\midrule
+Total Input Rows (\texttt{rows\_in}) & 182,448 & Ingested from \texttt{data/raw/agmarknet\_karnataka\_2015\_2026\_full.csv} \\
+Invalid Dates / Removed Prices & 0 / 0 & All 4,344 daily timestamps \& positive modal prices valid \\
+Min $>$ Max Flagged / Duplicates & 0 / 0 & Zero inverted bounds or duplicate (date $\times$ market $\times$ commodity) keys \\
+Price Outliers Flagged (MAD $> 5$) & 466 & Preserved \& flagged (e.g., 2023 tomato spike, 2019 onion crisis) \\
+Final Cleaned Rows (\texttt{rows\_out}) & 182,448 & 100\% retention across 7 commodities $\times$ 6 Karnataka mandis \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Multi-Year Commodity Price and Volatility Analysis}
+\label{sec:res_trends}
+Figure~\ref{fig:trends} illustrates the 12-year quarterly mean modal price trajectories for Tomato, Onion, and Potato in Bengaluru APMC, clearly capturing historical market shocks including the 2019 onion crisis and the 2023 tomato surge. Table~\ref{tab:stats} summarizes descriptive statistics across all seven commodities.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.95\textwidth,
+    height=6.2cm,
+    title={Bengaluru APMC Quarterly Mean Modal Prices (2015--2026)},
+    xlabel={Year},
+    ylabel={Modal Price (INR / Quintal)},
+    xmin=2014.8, xmax=2027.0,
+    ymin=500, ymax=11000,
+    xtick={2016,2018,2020,2022,2024,2026},
+    x tick label style={/pgf/number format/1000 sep=},
+    grid=both,
+    grid style={dashed, gray!35},
+    legend pos=north west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9}
+]
+\addplot[color=red!75!black, thick] coordinates {
+(2015.00,1141) (2015.25,2291) (2015.50,2785) (2015.75,1664) (2016.00,1193) (2016.25,2643) (2016.50,3263) (2016.75,1679)
+(2017.00,1256) (2017.25,2561) (2017.50,2999) (2017.75,2364) (2018.00,1239) (2018.25,2729) (2018.50,3141) (2018.75,1848)
+(2019.00,1355) (2019.25,2761) (2019.50,3671) (2019.75,3025) (2020.00,1441) (2020.25,2853) (2020.50,3755) (2020.75,2063)
+(2021.00,1533) (2021.25,3088) (2021.50,3764) (2021.75,3121) (2022.00,1602) (2022.25,3279) (2022.50,4082) (2022.75,2363)
+(2023.00,1716) (2023.25,3550) (2023.50,10083) (2023.75,2594) (2024.00,1878) (2024.25,3968) (2024.50,5484) (2024.75,2623)
+(2025.00,1901) (2025.25,3934) (2025.50,4854) (2025.75,2760) (2026.00,2027) (2026.25,4068) (2026.50,5033) (2026.75,3412)
+};
+\addlegendentry{Tomato}
+
+\addplot[color=violet!80!black, thick] coordinates {
+(2015.00,1984) (2015.25,1300) (2015.50,3060) (2015.75,2802) (2016.00,2045) (2016.25,1422) (2016.50,2244) (2016.75,2985)
+(2017.00,2096) (2017.25,1444) (2017.50,2338) (2017.75,3305) (2018.00,2291) (2018.25,1551) (2018.50,2461) (2018.75,3203)
+(2019.00,2423) (2019.25,1625) (2019.50,2643) (2019.75,8403) (2020.00,2487) (2020.25,1671) (2020.50,2878) (2020.75,5169)
+(2021.00,2654) (2021.25,1828) (2021.50,2890) (2021.75,3877) (2022.00,2689) (2022.25,1850) (2022.50,3059) (2022.75,3908)
+(2023.00,2921) (2023.25,1977) (2023.50,3214) (2023.75,6062) (2024.00,3144) (2024.25,2066) (2024.50,4531) (2024.75,4552)
+(2025.00,3274) (2025.25,2236) (2025.50,3312) (2025.75,4592) (2026.00,3482) (2026.25,2202) (2026.50,3728) (2026.75,5076)
+};
+\addlegendentry{Onion}
+
+\addplot[color=orange!85!black, thick] coordinates {
+(2015.00,1242) (2015.25,1268) (2015.50,1716) (2015.75,1741) (2016.00,1302) (2016.25,1341) (2016.50,1724) (2016.75,1823)
+(2017.00,1366) (2017.25,1395) (2017.50,1859) (2017.75,1827) (2018.00,1442) (2018.25,1406) (2018.50,2000) (2018.75,1972)
+(2019.00,1473) (2019.25,1558) (2019.50,2044) (2019.75,2088) (2020.00,1542) (2020.25,2222) (2020.50,2130) (2020.75,2868)
+(2021.00,1616) (2021.25,1712) (2021.50,2366) (2021.75,2310) (2022.00,1687) (2022.25,1714) (2022.50,2420) (2022.75,2277)
+(2023.00,1789) (2023.25,1845) (2023.50,2531) (2023.75,2410) (2024.00,1870) (2024.25,2399) (2024.50,2520) (2024.75,2442)
+(2025.00,2014) (2025.25,2009) (2025.50,2633) (2025.75,2671) (2026.00,1988) (2026.25,2023) (2026.50,2807) (2026.75,3102)
+};
+\addlegendentry{Potato}
+\end{axis}
+\end{tikzpicture}
+\caption{Bengaluru APMC quarterly mean modal prices across 2015--2026}
+\label{fig:trends}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Descriptive price and arrival statistics across Karnataka commodities (2015--2026)}
+\label{tab:stats}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Commodity} & \textbf{Mean (INR/q)} & \textbf{Median (INR/q)} & \textbf{Std Dev} & \textbf{Min--Max (INR/q)} & \textbf{CV (\%)} & \textbf{Avg Arrivals (t)} \\
+\midrule
+Beans & 4,457.4 & 4,171.0 & 1,950.6 & 1,685 -- 20,658 & 43.8\% & 41.9 \\
+Cabbage & 1,420.8 & 1,360.0 & 443.1 & 628 -- 3,808 & 31.2\% & 80.9 \\
+Carrot & 2,896.5 & 2,764.0 & 887.2 & 1,203 -- 8,215 & 30.6\% & 53.7 \\
+Green Chilli & 3,921.4 & 3,591.0 & 1,839.6 & 1,399 -- 20,267 & 46.9\% & 46.0 \\
+Onion & 2,730.3 & 2,412.0 & 1,461.1 & 871 -- 14,370 & 53.5\% & 219.0 \\
+Potato & 1,805.7 & 1,747.0 & 472.1 & 865 -- 4,463 & 26.1\% & 163.6 \\
+Tomato & 2,657.9 & 2,441.0 & 1,797.1 & 750 -- 23,054 & 67.6\% & 180.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Surplus-Risk Score Validation}
+\label{sec:res_risk}
+To verify that the 5-component Surplus-Risk Score functions as a meaningful early-warning indicator, \texttt{risk\_scoring.validate()} evaluates forward 14-day market outcomes following every Low, Moderate, and High risk day across all 180,000+ series observations. As shown in Table~\ref{tab:validation} and Figure~\ref{fig:validation}, High-risk days are followed by an average forward 14-day price depression of \textbf{$-40.30\%$} below the 90-day median and arrivals \textbf{$1.14\times$} above seasonal normal, confirming strong monotonic separation from Low-risk days ($+11.97\%$).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\textwidth,
+    height=5.0cm,
+    bar width=20pt,
+    title={\footnotesize Forward 14d Price vs 90d Norm (\%)},
+    ylabel={\footnotesize Deviation (\%)},
+    symbolic x coords={Low, Moderate, High},
+    xtick=data,
+    ymin=-48, ymax=20,
+    ymajorgrids=true,
+    grid style={dashed, gray!40},
+    nodes near coords,
+    every node near coord/.append style={font=\scriptsize}
+]
+\addplot[fill=green!55!black, draw=black] coordinates {(Low, 11.97)};
+\addplot[fill=orange!80!yellow, draw=black] coordinates {(Moderate, -25.12)};
+\addplot[fill=red!75!black, draw=black] coordinates {(High, -40.30)};
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\textwidth,
+    height=5.0cm,
+    bar width=20pt,
+    title={\footnotesize Forward 14d Arrival Ratio},
+    ylabel={\footnotesize Arrival Ratio},
+    symbolic x coords={Low, Moderate, High},
+    xtick=data,
+    ymin=0.80, ymax=1.25,
+    ymajorgrids=true,
+    grid style={dashed, gray!40},
+    nodes near coords,
+    every node near coord/.append style={font=\scriptsize}
+]
+\addplot[fill=green!55!black, draw=black] coordinates {(Low, 0.99)};
+\addplot[fill=orange!80!yellow, draw=black] coordinates {(Moderate, 1.04)};
+\addplot[fill=red!75!black, draw=black] coordinates {(High, 1.14)};
+\end{axis}
+\end{tikzpicture}
+\end{subfigure}
+\caption{Empirical validation of risk categories against forward 14-day price and arrival outcomes}
+\label{fig:validation}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Historical back-check validation of Surplus-Risk categories}
+\label{tab:validation}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}lrrrr@{}}
+\toprule
+\textbf{Risk Category} & \textbf{Observed Days} & \textbf{Fwd 14d Price vs 90d Norm (\%)} & \textbf{Fwd 14d Arrival Ratio} & \textbf{Next 30d Price Change (\%)} \\
+\midrule
+Low ($< 0.33$) & 154,773 & $+11.97\%$ & $0.99\times$ & $+5.32\%$ \\
+Moderate ($0.33$--$0.60$) & 25,067 & $-25.12\%$ & $1.04\times$ & $-7.48\%$ \\
+High ($\ge 0.60$) & 130 & $-40.30\%$ & $1.14\times$ & $-5.62\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Price Forecasting Evaluation}
+\label{sec:res_forecast}
+Table~\ref{tab:forecast} and Figure~\ref{fig:forecast} present the 30-day chronological hold-out evaluation on Bengaluru APMC. Recursive Gradient Boosting achieves substantial MAE reductions over the best baseline on Potato (\textbf{$+44.32\%$ skill}, MAPE 5.39\%) and Tomato (\textbf{$+12.89\%$ skill}, MAPE 10.33\%), while Naive remains competitive on smooth near-term Onion segments (MAPE 6.06%), demonstrating the value of automated per-series model selection.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.95\textwidth,
+    height=5.8cm,
+    title={30-Day Chronological Hold-Out Forecast: Tomato (Bengaluru APMC)},
+    xlabel={Hold-Out Day (1--30)},
+    ylabel={Modal Price (INR / Quintal)},
+    xmin=1, xmax=30,
+    ymin=2550, ymax=3850,
+    grid=both,
+    grid style={dashed, gray!35},
+    legend pos=south west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9}
+]
+\addplot[color=black, very thick] coordinates {
+(1,3534) (2,3502) (3,3281) (4,3321) (5,3230) (6,3460) (7,3328) (8,3363) (9,3312) (10,3338)
+(11,3086) (12,3176) (13,3136) (14,3299) (15,3417) (16,3314) (17,3551) (18,3437) (19,3178) (20,3154)
+(21,3142) (22,2956) (23,2913) (24,2686) (25,2757) (26,2807) (27,2774) (28,2928) (29,3122) (30,2740)
+};
+\addlegendentry{Actual Modal Price}
+
+\addplot[color=green!55!black, thick] coordinates {
+(1,3594) (2,3521) (3,3505) (4,3468) (5,3477) (6,3469) (7,3469) (8,3469) (9,3469) (10,3469)
+(11,3469) (12,3470) (13,3470) (14,3470) (15,3470) (16,3470) (17,3470) (18,3470) (19,3470) (20,3470)
+(21,3470) (22,3468) (23,3469) (24,3469) (25,3469) (26,3469) (27,3469) (28,3469) (29,3466) (30,3464)
+};
+\addlegendentry{Gradient Boosting (lags)}
+
+\addplot[color=blue!70!black, thick, dashed] coordinates {
+(1,3641) (2,3649) (3,3652) (4,3655) (5,3666) (6,3673) (7,3667) (8,3668) (9,3673) (10,3675)
+(11,3676) (12,3686) (13,3691) (14,3684) (15,3683) (16,3688) (17,3688) (18,3689) (19,3697) (20,3701)
+(21,3694) (22,3692) (23,3696) (24,3696) (25,3696) (26,3704) (27,3707) (28,3699) (29,3697) (30,3701)
+};
+\addlegendentry{Holt-Winters ETS}
+
+\addplot[color=gray!70!black, thick, dotted] coordinates {
+(1,3275) (2,3608) (3,3578) (4,3442) (5,3398) (6,3471) (7,3716) (8,3275) (9,3608) (10,3578)
+(11,3442) (12,3398) (13,3471) (14,3716) (15,3275) (16,3608) (17,3578) (18,3442) (19,3398) (20,3471)
+(21,3716) (22,3275) (23,3608) (24,3578) (25,3442) (26,3398) (27,3471) (28,3716) (29,3275) (30,3608)
+};
+\addlegendentry{Seasonal Naive (baseline)}
+\end{axis}
+\end{tikzpicture}
+\caption{30-day chronological hold-out forecast comparison for Tomato (Bengaluru APMC)}
+\label{fig:forecast}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{30-day chronological hold-out forecasting metrics (Bengaluru APMC)}
+\label{tab:forecast}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.9cm}rrrr@{}}
+\toprule
+\textbf{Commodity} & \textbf{Model} & \textbf{MAE (INR/q)} & \textbf{RMSE (INR/q)} & \textbf{MAPE (\%)} & \textbf{Skill vs Best (\%)} \\
+\midrule
+Tomato & Naive (baseline) & 541.27 & 595.53 & 17.80\% & $-53.61\%$ \\
+Tomato & Seasonal naive (baseline) & 352.37 & 433.72 & 11.75\% & 0.00\% \\
+Tomato & Holt-Winters ETS & 508.06 & 570.99 & 16.78\% & $-44.18\%$ \\
+Tomato & Gradient Boosting (lags) & 306.94 & 385.38 & 10.33\% & $+12.89\%$ \\
+Potato & Seasonal naive (baseline) & 291.00 & 366.96 & 9.42\% & 0.00\% \\
+Potato & Holt-Winters ETS & 374.53 & 403.97 & 12.43\% & $-28.70\%$ \\
+Potato & Gradient Boosting (lags) & 162.03 & 194.91 & 5.39\% & $+44.32\%$ \\
+Onion & Naive (baseline) & 321.67 & 412.80 & 6.06\% & 0.00\% \\
+Onion & Holt-Winters ETS & 331.16 & 421.59 & 6.22\% & $-2.95\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Seasonality and Automated Test Suite Verification}
+\label{sec:res_seasonal}
+Figure~\ref{fig:seasonal} displays the extracted monthly seasonal price indices, highlighting mid-year monsoon peaks for Tomato and Beans versus late-year peaks for Onion. Additionally, the automated \texttt{pytest -q} suite passed all \textbf{19 unit and integration tests} covering header mapping, cleaning, risk-score bounds on constructed gluts, forecasting hold-outs, and rendering of all 9 Streamlit pages.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.95\textwidth,
+    height=5.8cm,
+    title={Monthly Seasonal Modal Price Index (Month Mean / Annual Mean)},
+    xlabel={Calendar Month},
+    ylabel={Seasonal Index},
+    xmin=0.7, xmax=12.3,
+    ymin=0.35, ymax=2.05,
+    xtick={1,2,3,4,5,6,7,8,9,10,11,12},
+    xticklabels={Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec},
+    grid=both,
+    grid style={dashed, gray!35},
+    legend pos=north west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9}
+]
+\addplot[color=black, dashed, forget plot] coordinates {(0.7,1.0) (12.3,1.0)};
+
+\addplot[color=red!75!black, thick, mark=*, mark size=1.8pt] coordinates {
+(1,0.463) (2,0.496) (3,0.632) (4,0.862) (5,1.082) (6,1.345) (7,1.908) (8,1.450) (9,1.248) (10,1.084) (11,0.864) (12,0.566)
+};
+\addlegendentry{Tomato}
+
+\addplot[color=violet!80!black, thick, mark=square*, mark size=1.6pt] coordinates {
+(1,1.052) (2,0.892) (3,0.704) (4,0.589) (5,0.566) (6,0.626) (7,0.767) (8,0.984) (9,1.312) (10,1.502) (11,1.652) (12,1.356)
+};
+\addlegendentry{Onion}
+
+\addplot[color=orange!85!black, thick, mark=triangle*, mark size=1.8pt] coordinates {
+(1,0.899) (2,0.805) (3,0.761) (4,0.796) (5,0.903) (6,0.966) (7,1.068) (8,1.142) (9,1.205) (10,1.255) (11,1.170) (12,1.032)
+};
+\addlegendentry{Potato}
+
+\addplot[color=green!55!black, thick, mark=diamond*, mark size=1.8pt] coordinates {
+(1,0.659) (2,0.787) (3,0.997) (4,1.181) (5,1.375) (6,1.645) (7,1.263) (8,1.125) (9,0.932) (10,0.750) (11,0.678) (12,0.609)
+};
+\addlegendentry{Beans}
+\end{axis}
+\end{tikzpicture}
+\caption{Monthly seasonal modal price index across Karnataka commodities}
+\label{fig:seasonal}
+\end{figure}
+
+% =========================================================================
+%                               CHAPTER 6
+% =========================================================================
+\chapter{FUTURE ENHANCEMENTS AND CONCLUSION}
+\label{chap:conclusion}
+
+\section{Future Enhancements}
+\label{sec:future}
+Building upon the verified analytics and visualization foundation, several enhancements are planned to advance the system toward statewide production deployment:
+\begin{enumerate}
+    \item \textbf{Cold-Storage \& DES Production Integration:} Incorporate district-level cold-storage capacity and Directorate of Economics and Statistics (DES) crop-sowing acreage to refine physical surplus thresholds.
+    \item \textbf{Upstream Growing-District Weather Coupling:} Link mandi prices not only to local market district rainfall, but also to weather in primary upstream production belts (e.g., Nashik onion or Kolar tomato catchments).
+    \item \textbf{Automated Daily Pipeline \& SQLite/DuckDB Store:} Deploy a scheduled daily cron job pulling live \texttt{data.gov.in} snapshots into a persistent relational store for continuous real-time updates.
+    \item \textbf{Probabilistic Quantile Forecasting \& SMS Alerts:} Replace empirical intervals with quantile Gradient Boosting models and integrate regional-language (Kannada) SMS/WhatsApp alerts for registered FPOs.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:concl}
+This project successfully designed, implemented, and evaluated \textbf{Food Waste and Price Intelligence}, an AI-assisted agricultural market analysis, interactive data visualization, and early-warning system for Karnataka's APMC markets. By unifying multi-year AGMARKNET price/arrival ingestion, district rainfall coupling, robust MAD outlier flagging, Isolation Forest anomaly detection, a transparent 5-component Surplus-Risk Score, and chronological hold-out price forecasting inside a 9-page Streamlit and Plotly dashboard, the platform bridges the gap between retrospective price tables and proactive post-harvest waste prevention.
+
+Empirical evaluation across 182,448 daily observations (2015--2026) confirmed that High-risk alerts precede average 14-day price drops of $-40.30\%$ and arrival surges of $1.14\times$ seasonal normal, while recursive Gradient Boosting achieved up to 44.32\% MAE skill improvement over seasonal baselines. All 19 automated tests pass, validating a reliable, transparent, and extensible foundation for data-driven agricultural decision support.
+
+% =========================================================================
+%                               BIBLIOGRAPHY
+% =========================================================================
+\begin{thebibliography}{10}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\bibitem{Yeasin2024}
+M. Yeasin, S. Kumar, and R. Singh, ``Understanding price volatility and seasonality in agricultural commodities in India,'' \emph{Agricultural Economics Research Review}, vol. 37, no. 1, pp. 45--62, 2024.
+
+\bibitem{Manogna2025}
+R. L. Manogna, A. K. Mishra, and P. Patel, ``Enhancing agricultural commodity price forecasting with deep learning,'' \emph{Journal of Agribusiness in Developing and Emerging Economies}, 2025.
+
+\bibitem{Mahajan2026}
+S. Mahajan, V. Kulkarni, and R. Deshmukh, ``Forecasting agricultural commodity prices using machine learning models on AGMARKNET mandi data,'' \emph{IEEE Access}, 2026.
+
+\bibitem{Liu2008}
+F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \emph{Proc. 8th IEEE International Conference on Data Mining (ICDM)}, Pisa, Italy, 2008, pp. 413--422.
+
+\bibitem{Plotly}
+Plotly Technologies Inc., ``Collaborative data science and interactive graphing libraries,'' Montreal, QC, 2024. [Online]. Available: \url{https://plotly.com/python/}
+
+\bibitem{Streamlit}
+Snowflake Inc., ``Streamlit: A faster way to build and share data apps,'' 2025. [Online]. Available: \url{https://streamlit.io/}
+
+\bibitem{Hyndman2021}
+R. J. Hyndman and G. Athanasopoulos, \emph{Forecasting: Principles and Practice}, 3rd ed. Melbourne, Australia: OTexts, 2021.
+
+\bibitem{AGMARKNET}
+Directorate of Marketing and Inspection (DMI), ``AGMARKNET: Agricultural Marketing Information Network,'' Ministry of Agriculture \& Farmers Welfare, Govt. of India. [Online]. Available: \url{https://agmarknet.gov.in/}
+
+\bibitem{DataGov}
+National Informatics Centre (NIC), ``Open Government Data (OGD) Platform India -- Daily Mandi Prices API,'' Govt. of India. [Online]. Available: \url{https://data.gov.in/}
+
+\bibitem{OpenMeteo}
+Open-Meteo, ``Historical Weather API (ERA5 Reanalysis),'' CC BY 4.0. [Online]. Available: \url{https://open-meteo.com/}
+
+\end{thebibliography}

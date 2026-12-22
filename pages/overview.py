@@ -1,0 +1,39 @@
+import plotly.express as px
+import streamlit as st
+from src import state
+from src.eda import monthly_trend
+from src.risk_scoring import latest_risk, commodity_ranking
+from src.insights import generate
+from src.visualisations import style, risk_bar
+
+b = state.get()
+st.title("📊 Overview")
+state.banner()
+df, comp = b["prices"], b["comp"]
+if df.empty:
+    st.info("No data for the current filters.")
+    st.stop()
+latest = latest_risk(comp) if not comp.empty else None
+rank = commodity_ranking(latest) if latest is not None and not latest.empty else None
+c = st.columns(5)
+c[0].metric("Commodities", df["commodity"].nunique())
+c[1].metric("Markets", df["market"].nunique())
+last30 = df[df["date"] > df["date"].max() - __import__("pandas").Timedelta(days=30)]
+c[2].metric("Avg modal price (30d)", f"₹{last30['modal_price'].mean():,.0f}/q")
+c[3].metric("High-risk commodity×market", int((latest["risk_category"] == "High").sum()) if latest is not None else 0,
+            help="Pairs whose latest surplus-risk proxy score ≥ 0.60")
+c[4].metric("Latest data", f"{df['date'].max():%d %b %Y}")
+
+l, r = st.columns([3, 2])
+mt = monthly_trend(df)
+l.plotly_chart(style(px.line(mt, x="date", y="modal_price", color="commodity", title="Monthly average modal price (₹/quintal)")),
+               use_container_width=True)
+if rank is not None:
+    r.plotly_chart(risk_bar(rank, "commodity", title="Commodity surplus-risk proxy (latest)"), use_container_width=True)
+st.subheader("Key market insights")
+ins = generate(df, latest, rank) if latest is not None else []
+for i in ins[:5]:
+    (st.error if i["level"] == "High" else st.warning if i["level"] == "Moderate" else st.info)(f"**{i['type']}** — {i['text']}")
+if not ins:
+    st.write("No insight thresholds are met by the current data.")
+st.download_button("⬇️ Download filtered dataset (CSV)", df.to_csv(index=False), "filtered_market_data.csv", "text/csv")

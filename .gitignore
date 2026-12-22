@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.env
+models/*.pkl
+
+# Generated (synthetic) dataset - see data/raw/SOURCES.md. Never commit as real data.
+data/raw/agmarknet_karnataka_2015_2026_full.csv

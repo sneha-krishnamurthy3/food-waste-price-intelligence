@@ -1,0 +1,133 @@
+# Food Waste and Price Intelligence
+**An AI-Assisted Agricultural Market Analysis and Early Warning System (Karnataka, India)**
+
+Dayananda Sagar University · School of Engineering · Dept. of Computer Science & Technology
+Presented by **Sneha K (ENG23CT0020)** · Under the guidance of **Prof. Sayed Faizan**, Assistant Professor
+
+> ⚠️ This system estimates **potential surplus / wastage risk** from market indicators. It does **not** measure actual food waste.
+
+## 1. Problem statement
+Perishable vegetables (tomato, onion, potato…) regularly go through gluts: arrivals spike, prices crash, and produce is dumped or left unharvested. Price dashboards show *what* happened; they rarely warn *where and when* a surplus is building, or quantify instability across markets.
+
+## 2. Objectives & novelty
+| Module | What it adds beyond a price dashboard |
+|---|---|
+| Surplus-risk detection | Seasonally-adjusted arrival anomalies × falling/depressed prices → alert |
+| Volatility intelligence | Daily/weekly/monthly change, 30-day volatility, cross-market volatility |
+| Seasonality & weather | Seasonal indices, rainfall correlations, heavy-rain disruption weeks |
+| Transparent risk ranking | Configurable weighted score with per-factor breakdown + explanation text + historical back-check |
+| Market intelligence | Latest cross-market price gaps, better selling opportunities, evidence-based recommendations |
+| Forecasting | 7/30-day forecasts, chronological hold-out, MAE/RMSE/MAPE vs naive baselines, intervals |
+
+## Literature survey
+| Paper | Method | Gap addressed by this project |
+|---|---|---|
+| Yeasin et al. (2024), *Understanding Price Volatility and Seasonality in Agricultural Commodities in India* | Fixed-effects models, monthly prices 2010–2022, arrivals & rainfall | No integrated early-warning dashboard for surplus risk |
+| Manogna et al. (2025), *Enhancing Agricultural Commodity Price Forecasting with Deep Learning* | Statistical vs ML vs DL on daily wholesale prices, 23 commodities | Forecasting only; no surplus-risk identification or recommendations |
+| Mahajan et al. (2026), *Forecasting Agricultural Commodity Prices Using Machine Learning Models* | ML forecasting on AGMARKNET mandi data, 9 commodities, Maharashtra | No arrival anomalies, rainfall or wastage-risk indicators |
+
+**Research gap:** one platform combining price analysis, arrival anomaly detection, seasonal & weather analysis, forecasting and a transparent potential surplus-risk indicator.
+
+## 3. Data sources
+| Source | Content | Access | Licence / reuse |
+|---|---|---|---|
+| AGMARKNET – https://agmarknet.gov.in | Daily min/max/modal price (₹/quintal) and arrivals (tonnes) by market | Manual CSV/Excel export from the price/arrival reports | Govt. of India public portal – verify terms before redistribution |
+| data.gov.in – [Current daily mandi prices](https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi) | Latest-day AGMARKNET prices (API resource `9ef84268-d588-465a-a308-a864a43d0070`) | Free API key; `src/data_collection.fetch_datagov_prices` | Government Open Data Licence – India (GODL) |
+| IMD – https://mausam.imd.gov.in | District daily/weekly rainfall (mm) | CSV download / request | Check IMD data policy |
+| e-NAM – https://enam.gov.in | Trade data | Where accessible | Check portal terms |
+| DES – https://desagri.gov.in | Production statistics | Reports | Govt. publication |
+
+### Getting the real data (do this before the final demo)
+1. **Prices (AGMARKNET via data.gov.in):** register free at https://www.data.gov.in, copy your API key, then
+   `python -m scripts.fetch_datagov_history --key YOUR_KEY` (Karnataka; tomato, onion, potato, cabbage, carrot, beans, green chilli; 2020 onwards → `data/raw/agmarknet_datagov_karnataka_prices.csv`). Confirmed: this resource holds 122,605 Karnataka tomato rows alone (2006 onwards). It contains **prices only**.
+2. **Arrivals (AGMARKNET website):** on https://agmarknet.gov.in open the *Price and Arrivals* report, choose Karnataka + commodity + date range, export to Excel and save into `data/raw/` (`.xls`, `.xlsx` and `.csv` are all read). Rows are merged with the price file on date × market × commodity × variety. Without arrivals the risk score still runs on price, volatility, seasonal and rainfall components and the app says so.
+3. **Rainfall:** `data/raw/rainfall_karnataka_openmeteo.csv` is **already included**: real daily rainfall for all 31 Karnataka district HQs, 1 Jan 2022 – 15 Nov 2026, downloaded 22 Nov 2026 with `python -m scripts.fetch_rainfall` from the Open-Meteo historical archive (ERA5 reanalysis, CC BY 4.0) because the IMD gridded-data server did not respond. IMD district rainfall files (columns `date, district, rainfall_mm`, filename containing `rain`) can be dropped into `data/raw/` instead.
+4. Run the app and choose **Real files in data/raw** in the sidebar.
+
+District names are standardised (e.g. Bangalore → Bengaluru Urban, Belgaum → Belagavi, Hubli → Dharwad) so rainfall joins to markets.
+
+**Included sample data** (`data/sample/SYNTHETIC_*.csv`) is **synthetic**, generated by `generate_sample_data()` with seed 42 for 6 Karnataka markets × 7 commodities, 2023–2025. Every row has `source = SYNTHETIC_SAMPLE` and every page shows a warning banner when it is used. It exists only to demonstrate and test the pipeline; any numbers it produces are **not findings about real markets**. No live download was performed while building this project: record the download date and coverage of each real file you add in `data/raw/SOURCES.md`.
+
+### Canonical schema
+`date, state, district, market, commodity, variety, min_price, max_price, modal_price (₹/quintal), arrivals_tonnes (t), source`; rainfall: `date, district, rainfall_mm, source`. AGMARKNET headers (e.g. `Price Date`, `Market Name`, `Modal Price (Rs./Quintal)`, `Arrivals (Tonnes)`) are mapped automatically.
+
+## 4. Architecture
+```
+data/raw (real CSV) ─┐
+upload / API ────────┼─► data_collection ─► preprocessing ─► statistical_analysis / eda
+data/sample (synth) ─┘                                       ├─► risk_scoring ─► insights
+                                                             └─► forecasting
+                                     Streamlit (app.py + pages/*) ◄── visualisations
+```
+| File | Role |
+|---|---|
+| `src/data_collection.py` | CSV import with header mapping, data.gov.in API, labelled synthetic generator |
+| `src/preprocessing.py` | Cleaning, name standardisation, imputation, dedup, outlier *flagging*, daily series |
+| `src/statistical_analysis.py` | Mean/median/std/CV, % changes, moving averages, arrival z-scores, seasonal index, correlations, anomaly detection |
+| `src/eda.py` | Tidy tables for trends, market arrivals, price–arrival and rainfall joins |
+| `src/risk_scoring.py` | Risk components, score, categories, explanations, validation |
+| `src/forecasting.py` | Baselines, Holt-Winters, Gradient Boosting, evaluation, intervals |
+| `src/insights.py` | Threshold-based insights and recommendations |
+| `pages/*.py` | 9 dashboard pages |
+| `scripts/` | Real-data downloaders (data.gov.in prices, rainfall) |
+
+## 5. Methodology
+**Cleaning**: parse dates/numbers; standardise names (`config.COMMODITY_ALIASES`, `MARKET_ALIASES`); impute missing modal price only from that row's min/max midpoint (flagged `modal_imputed`); drop non-positive prices and exact duplicates (date × market × commodity × variety); set negative arrivals to missing; flag (not delete) outliers where |price − rolling 31-day median| > 5 × robust MAD. A cleaning report is shown on *Data & Quality*.
+
+**Statistics**: mean, median, std, CV = std/mean; daily/weekly/monthly % change; 7- and 30-day moving averages; 30-day volatility of log returns; arrival z-score vs same calendar month; seasonal index = month mean / annual mean; Spearman correlations (weekly) between price, arrivals, rainfall (incl. lagged rain) and next-week price change.
+
+**Anomaly detection**: Isolation Forest (contamination 3%) on [arrival z, 7-day price change, 30-day volatility], compared with a simple |z|>3 rule. Isolation Forest is justified because surplus episodes are *combinations* of moderate signals that single-variable thresholds miss; the page reports where both agree.
+
+### Risk-scoring formula (all components 0–1)
+```
+arrival_anomaly = clip((A14 / Ā_month − 1) / 0.8, 0, 1)        A14 = 14-day mean arrivals, Ā_month = calendar-month mean
+price_decline   = √( clip(−ΔP14/0.30,0,1) · clip(−G90/0.30,0,1) )  ΔP14 = 14-day % change, G90 = gap to 90-day median
+volatility      = percentile rank of 30-day std of daily log returns (within the series' own history)
+seasonal        = share of past years in which next month's mean price was ≥3% lower
+weather         = clip(z(R14)/3, 0, 1)                           R14 = 14-day district rainfall, z vs same month
+score = Σ wᵢcᵢ / Σ wᵢ (available components only)
+default w: arrivals .35, price .30, volatility .15, seasonal .10, weather .10  (editable in sidebar)
+Low < 0.33 ≤ Moderate < 0.60 ≤ High
+```
+**Validation** (`risk_scoring.validate`): for each category, the mean over the next 14 days of (price vs trailing 90-day median) and (arrivals vs seasonal normal), plus the next-30-day price change. A useful proxy shows High/Moderate days followed by *lower relative prices and higher arrivals* than Low days. Prices usually rebound within ~30 days (mean reversion), so the score is a short-term warning.
+
+**Forecasting**: daily series (gaps ≤7 days interpolated). Last 30 days held out chronologically (no leakage). Models: Naive, Seasonal-naive (7-day) baselines; Holt-Winters ETS (log, damped additive trend, weekly season); Gradient Boosting on lags 1–28 + day-of-year terms (recursive). Metrics: MAE, RMSE, MAPE and skill vs best baseline. The lowest-MAE model is refit on all data; 95% intervals are approximate, from hold-out errors widening with √h. Requires ≥120 observations.
+
+## 6. Installation & running (beginner steps)
+1. Install Python 3.10+ from python.org.
+2. Open a terminal in this folder.
+3. Create and activate a virtual environment:
+   - macOS/Linux: `python3 -m venv .venv && source .venv/bin/activate`
+   - Windows: `python -m venv .venv` then `.venv\Scripts\activate`
+4. `pip install -r requirements.txt`
+5. `streamlit run app.py` → the browser opens at http://localhost:8501.
+6. The app starts with the labelled **synthetic sample**. To use real data, either upload a CSV in the sidebar or place AGMARKNET exports in `data/raw/` (rainfall files must contain `rain` in the filename) and choose *Real files in data/raw*.
+7. Optional live API: get a key at data.gov.in, then
+   ```python
+   from src.data_collection import fetch_datagov_prices, save_snapshot
+   save_snapshot(fetch_datagov_prices(api_key="YOUR_KEY", state="Karnataka"))
+   ```
+   Run daily to build history (the feed only holds the latest day).
+
+### Tests
+`pytest -q` runs 19 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, and a test on the real data.gov.in record format, a price-only (no arrivals) test, and a render test of all 9 dashboard pages.
+
+## 7. Dashboard pages
+Overview · Commodity Intelligence · Surplus & Wastage Risk · Price Forecasting · Weather & Seasonality · Market Comparison · Insights & Recommendations · Data & Quality · About the Project (mirrors the presentation: objectives, methodology, architecture, literature). All pages respond to the sidebar commodity/market/date filters; CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights page.
+
+## 8. Screenshots
+_Add screenshots to `reports/screenshots/` after running with real data._
+
+## 9. Results
+Results must be produced from real AGMARKNET/IMD data. On the synthetic sample the pipeline behaves as designed (e.g. Gradient Boosting beat both baselines on several series; High-risk days were followed by continued above-normal arrivals), but **these are pipeline checks, not findings about Karnataka markets**.
+
+## 10. Limitations & assumptions
+- Risk score is a proxy; no verified food-waste data is used.
+- Seasonal and arrival baselines use the full history of each series (descriptive), so the historical risk trend is in-sample.
+- Market price gaps ignore transport, commission and quality grade.
+- Rainfall is linked to the market's district; upstream growing-area weather is not captured.
+- AGMARKNET reporting gaps and unit inconsistencies can affect results; check the Data & Quality page.
+- Forecast intervals are approximate; short or irregular series are not forecast.
+
+## 11. Future work
+Production (DES) and cold-storage capacity data; growing-district weather; SQLite store with a scheduled API job; probabilistic models (e.g. quantile GBM); other states; farmer SMS alerts.

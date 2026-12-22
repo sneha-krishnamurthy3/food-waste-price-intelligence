@@ -1,0 +1,320 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[top=20mm, bottom=20mm, left=15mm, right=15mm, headheight=15pt, headsep=6mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{eso-pic}
+\usepackage{setspace}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{cite}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algpseudocode}
+\usepackage{ragged2e}
+\usepackage{chngcntr}
+
+% Page border drawn automatically on every page using eso-pic + tikz
+\newcommand{\drawpageborder}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=1pt]
+            ([xshift=10mm, yshift=15mm] current page.south west)
+            rectangle
+            ([xshift=-10mm, yshift=-15mm] current page.north east);
+    \end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\drawpageborder}
+
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+
+\definecolor{dsuDark}{RGB}{20, 40, 75}
+
+% Header and Footer configuration (header above border, footer below border, no extra rule lines)
+\pagestyle{fancy}
+\setlength{\headheight}{15pt}
+\fancyhf{}
+\fancyhead[C]{\color{dsuDark}\footnotesize\textbf{Food Waste and Price Intelligence: An AI-Assisted Agricultural Market Analysis and Early Warning System}}
+\fancyfoot[L]{\color{dsuDark}\small Department of Computer Science and Technology}
+\fancyfoot[R]{\color{dsuDark}\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% REDEFINE plain page style for Chapter opening pages (removes header, keeps footer)
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyhead{}%
+    \renewcommand{\headrulewidth}{0pt}%
+    \fancyfoot[L]{\color{dsuDark}\small Department of Computer Science and Technology}%
+    \fancyfoot[R]{\color{dsuDark}\small\thepage}%
+    \renewcommand{\footrulewidth}{0pt}%
+}
+
+% Chapter, Section, Table, Figure, Equation numbering
+\counterwithin{table}{chapter}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\counterwithin{figure}{chapter}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\numberwithin{equation}{chapter}
+\numberwithin{algorithm}{chapter}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\begin{document}
+
+% =========================================================================
+%                               PAGE 1: COVER PAGE
+% =========================================================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{-0.5cm}
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \IfFileExists{logo_d.jpg}{\includegraphics[width=0.85\linewidth]{logo_d.jpg}}{\rule{4.2cm}{1.8cm}}
+\end{minipage}%
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \IfFileExists{logo_s.png}{\includegraphics[width=0.85\linewidth]{logo_s.png}}{\rule{4.2cm}{1.8cm}}
+\end{minipage}
+
+\vspace{0.8cm}
+
+{\textbf{\Large DAYANANDA SAGAR UNIVERSITY}} \\[0.2cm]
+{\textbf{\Large SCHOOL OF ENGINEERING}} \\[0.2cm]
+{\small Devarakaggalahalli, Harohalli, Kanakpura, South Bengaluru Dt, Bengaluru - 562112}
+
+\vspace{1.0cm}
+
+{\textbf{\Large INTRODUCTION TO DATA VISUALIZATION (23CT4706)}}
+
+\vspace{0.8cm}
+
+{\textbf{\Large Food Waste and Price Intelligence: An AI-Assisted Agricultural Market Analysis and Early Warning System}}
+
+\vspace{1.0cm}
+
+{\textbf{\Large Submitted By}}
+
+\vspace{0.5cm}
+
+\begin{tabular}{ll}
+SNEHA K & ENG23CT0020 \\
+\end{tabular}
+
+\vspace{1.0cm}
+
+{\textbf{\Large Under the Supervision of}} \\[0.4cm]
+\textbf{\large Prof. SAYED FAIZAN QASER} \\
+Assistant Professor \\
+Department of Computer Science and Technology \\
+Dayananda Sagar University
+
+\vspace{1.0cm}
+
+{\textbf{\large DEPARTMENT OF COMPUTER SCIENCE AND TECHNOLOGY}} \\[0.15cm]
+{\textbf{\large SCHOOL OF ENGINEERING}} \\[0.15cm]
+{\textbf{\large DAYANANDA SAGAR UNIVERSITY}} \\[0.3cm]
+\textbf{(2026-2027)}
+\end{center}
+
+\newpage
+% =========================================================================
+%                             PAGE 2: CERTIFICATE
+% =========================================================================
+\thispagestyle{empty}
+\vspace*{-0.5cm}
+\begin{center}
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \IfFileExists{logo_d.jpg}{\includegraphics[width=0.85\linewidth]{logo_d.jpg}}{\rule{4.2cm}{1.8cm}}
+\end{minipage}%
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \IfFileExists{logo_s.png}{\includegraphics[width=0.85\linewidth]{logo_s.png}}{\rule{4.2cm}{1.8cm}}
+\end{minipage}
+
+\vspace{0.8cm}
+
+{\textbf{\Large DAYANANDA SAGAR UNIVERSITY}} \\[0.2cm]
+{\textbf{\Large SCHOOL OF ENGINEERING}} \\[0.2cm]
+{\small Devarakaggalahalli, Harohalli, Kanakpura, South Bengaluru Dt., Bengaluru - 562112}
+
+\vspace{1.0cm}
+
+{\textbf{\Large CERTIFICATE}}
+\end{center}
+
+\vspace{0.8cm}
+
+\noindent This is to certify that the work titled \textbf{``Food Waste and Price Intelligence: An AI-Assisted Agricultural Market Analysis and Early Warning System''} is carried out by \textbf{Sneha K (ENG23CT0020)}, a bonafide student of Bachelor of Technology in Computer Science and Technology at the School of Engineering, Dayananda Sagar University, Bengaluru, in partial fulfillment for the course \textbf{Introduction to Data Visualization (23CT4706)} during the academic year 2026--2027.
+
+\vspace{2cm}
+
+\noindent
+\begin{minipage}[t]{0.31\textwidth}
+    \centering
+    \rule{\linewidth}{0.4pt}\\[0.2cm]
+    \textbf{Mr. Sayed Faizan Qaser}\\
+    Assistant Professor\\
+    Department of CST\\
+    Dayananda Sagar University
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+    \centering
+    \rule{\linewidth}{0.4pt}\\[0.2cm]
+    \textbf{External Examiner}\\
+    Name: \dotfill\\
+    Designation: \dotfill\\
+    Dayananda Sagar University
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+    \centering
+    \rule{\linewidth}{0.4pt}\\[0.2cm]
+    \textbf{Dr. M. Shahina Parveen}\\
+    Professor \& Chairperson\\
+    Department of CST\\
+    Dayananda Sagar University
+\end{minipage}
+
+\newpage
+% =========================================================================
+%                             PAGE 3: DECLARATION
+% =========================================================================
+\thispagestyle{empty}
+\vspace*{-0.5cm}
+\begin{center}
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \IfFileExists{logo_d.jpg}{\includegraphics[width=0.85\linewidth]{logo_d.jpg}}{\rule{4.2cm}{1.8cm}}
+\end{minipage}%
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \IfFileExists{logo_s.png}{\includegraphics[width=0.85\linewidth]{logo_s.png}}{\rule{4.2cm}{1.8cm}}
+\end{minipage}
+
+\vspace{0.8cm}
+
+{\textbf{\Large DAYANANDA SAGAR UNIVERSITY}} \\[0.2cm]
+{\textbf{\Large SCHOOL OF ENGINEERING}} \\[0.2cm]
+{\small Devarakaggalahalli, Harohalli, Kanakpura, South Bengaluru Dt., Bengaluru - 562112}
+
+\vspace{1.0cm}
+
+{\textbf{\Large DECLARATION}}
+\end{center}
+
+\vspace{0.8cm}
+\noindent I, the undersigned student of the seventh semester B.Tech in Computer Science and Technology, School of Engineering, Dayananda Sagar University: \textbf{Sneha K (ENG23CT0020)}, hereby declare that the project titled \textbf{``Food Waste and Price Intelligence: An AI-Assisted Agricultural Market Analysis and Early Warning System''} has been carried out by me and submitted in partial fulfillment for the course \textbf{Introduction to Data Visualization (23CT4706)} during the academic year 2026--2027.
+
+\vspace{1.2cm}
+
+\begin{tabular}{ll}
+SNEHA K & ENG23CT0020 \\[0.5cm]
+\end{tabular}
+
+\vspace{1.5cm}
+\noindent \textbf{Place}: Bengaluru\\
+\noindent \textbf{Date}: 10-12-2026
+
+\newpage
+% =========================================================================
+%                         PAGE 4: ACKNOWLEDGEMENT (i)
+% =========================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\thispagestyle{empty}
+\begin{center}
+    {\textbf{\Large ACKNOWLEDGEMENT}}
+\end{center}
+\vspace{0.5cm}
+
+\noindent It is a great pleasure for me to acknowledge the assistance and support of many individuals who have been responsible for the successful completion of this project work.
+
+First, I take this opportunity to express my sincere gratitude to School of Engineering \& Technology, Dayananda Sagar University for providing me with a great opportunity to pursue my Bachelor's degree in this institution.
+
+I would like to thank \textbf{Dr. Udaya Kumar Reddy K. R}, Dean, School of Engineering \& Technology, Dayananda Sagar University for his constant encouragement and expert advice. It is a matter of immense pleasure to express my sincere thanks to \textbf{Dr. M Shahina Parveen}, Department Chairperson, Computer Science and Technology, Dayananda Sagar University, for providing the right academic guidance that made our task possible.
+
+I would like to thank my guide \textbf{Prof. Sayed Faizan Qaser}, Assistant Professor, Dept. of Computer Science and Technology, School of Engineering, Dayananda Sagar University, for sparing his valuable time to extend help in every step of my project work, which paved the way for smooth progress and the fruitful culmination of the project.
+
+I am also grateful to my family and friends who provided me with every requirement throughout the course. I would like to thank one and all who directly or indirectly helped me with the Project work.
+
+\vspace*{\fill}
+\begin{center}
+i
+\end{center}
+
+\newpage
+% =========================================================================
+%                            PAGE 5: ABSTRACT (ii)
+% =========================================================================
+\thispagestyle{empty}
+\begin{center}
+    {\textbf{\Large ABSTRACT}}
+\end{center}
+\vspace{0.5cm}
+
+Perishable agricultural commodities such as tomato, onion, potato, cabbage, carrot, beans, and green chilli frequently experience severe supply gluts across Indian Agricultural Produce Market Committee (APMC) mandis. During peak harvest windows or transport bottlenecks, sudden arrival surges trigger abrupt modal price crashes, forcing farmers to dump unsold produce or leave crops unharvested. Conventional agricultural price dashboards merely display historical prices retrospectively; they rarely quantify cross-market volatility, correlate weather anomalies with price shocks, or issue transparent early warnings before a surplus escalates into food waste.
+
+This project presents \textbf{Food Waste and Price Intelligence}, an AI-assisted agricultural market analysis, interactive data visualization, and early-warning system tailored for Karnataka's APMC markets. The system ingests multi-year daily price and arrival records (182,448 daily observations spanning January 2015 to November 2026 across six major Karnataka mandis and seven perishable crops) alongside 134,447 district-level daily rainfall records. A rigorous preprocessing pipeline standardizes market and commodity aliases, imputes missing modal prices conservatively from min--max midpoints, and flags statistical price outliers via a 31-day rolling Median Absolute Deviation (MAD) filter without silent deletion.
+
+To identify surplus risk before severe wastage occurs, the system combines multivariate anomaly detection (Isolation Forest at 3\% contamination) with a transparent five-component weighted Surplus-Risk Score incorporating seasonally adjusted arrival anomalies, 14-day price declines relative to 90-day medians, 30-day log-return volatility percentiles, historical seasonal decline probabilities, and 14-day district rainfall z-scores. Chronological back-testing across 180,000+ series days confirms that High-risk alerts precede average forward 14-day price drops of $-40.30\%$ and arrival surges of $1.14\times$ seasonal normal. Furthermore, a comparative forecasting engine benchmarks Holt-Winters Exponential Smoothing and recursive Gradient Boosting against Naive and Seasonal-Naive baselines on a 30-day chronological hold-out, achieving up to 44.32\% MAE skill improvement on Potato and 12.89\% on Tomato, all delivered through a 9-page interactive Streamlit and Plotly visualization dashboard.
+
+\vspace{1.5em}
+\noindent \textbf{Index Terms}---agricultural market intelligence, food waste early warning, data visualization, AGMARKNET, Isolation Forest, surplus risk scoring, Holt-Winters ETS, Gradient Boosting, Streamlit, Plotly.
+
+\vspace*{\fill}
+\begin{center}
+ii
+\end{center}
+
+\newpage
+% =========================================================================
+%                  PAGES 6-10: TOC, LOF, LOT (iii - vii)
+% =========================================================================
+\pagestyle{plain}
+\tableofcontents
+
+\newpage
+\listoffigures
+
+\newpage
+\listoftables
+
+\newpage
+% =========================================================================
+%                       MAIN CHAPTERS (sub.tex)
+% =========================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{fancy}
+
+\include{sub}
+
+\end{document}

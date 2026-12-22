@@ -1,0 +1,91 @@
+"""Food Waste and Price Intelligence: An AI-Assisted Agricultural Market Analysis and Early Warning System.  Run:  streamlit run app.py"""
+import pandas as pd
+import streamlit as st
+from src import data_collection as dc
+from src.config import DEFAULT_WEIGHTS
+from src.risk_scoring import LABELS
+from src import state
+
+st.set_page_config(page_title="Food Waste and Price Intelligence", page_icon="🌾", layout="wide")
+st.markdown("""<style>
+[data-testid="stMetricValue"]{font-size:1.6rem} .block-container{padding-top:1.6rem}
+div[data-testid="stSidebarNav"] li a span{font-size:0.95rem}
+</style>""", unsafe_allow_html=True)
+
+with st.sidebar:
+    st.title("🌾 Food Waste & Price Intelligence")
+    st.caption("AI-assisted agricultural market analysis & early warning · Karnataka")
+    raw_available = dc.has_raw_prices()
+    options = ["Synthetic sample (demo)", "Upload CSV"] + (["Real files in data/raw"] if raw_available else [])
+    src_choice = st.radio("Data source", options, index=2 if raw_available else 0,
+                          help="Real data always takes priority; synthetic data is labelled on every page.")
+    synthetic, source = False, src_choice
+    try:
+        if src_choice.startswith("Synthetic"):
+            rp, rr = dc.load_sample()
+            synthetic, source = True, "SYNTHETIC SAMPLE (not government data)"
+        elif src_choice == "Upload CSV":
+            fp = st.file_uploader("AGMARKNET price/arrival CSV", type=["csv", "xls", "xlsx"],
+                                  help="Columns like: Price Date, Market Name, Commodity, Min/Max/Modal Price (Rs./Quintal), Arrivals (Tonnes)")
+            fr = st.file_uploader("Rainfall CSV (optional)", type=["csv", "xls", "xlsx"], help="Columns: date, district, rainfall_mm")
+            if fp is None:
+                st.info("Upload a price CSV to begin. Showing nothing until then.")
+                st.stop()
+            rp = dc.read_price_csv(fp, f"UPLOAD:{fp.name}")
+            rr = dc.read_rain_csv(fr, f"UPLOAD:{fr.name}") if fr else pd.DataFrame(columns=["date", "district", "rainfall_mm", "source"])
+            source = f"Uploaded: {fp.name}" + (f" + {fr.name}" if fr else "")
+        else:
+            rp, rr = dc.load_raw_folder()
+            if rr.empty:  # fall back to any real rainfall file shipped in data/raw
+                pass
+            source = "data/raw: " + ", ".join(sorted(rp["source"].dropna().unique())[:5])
+    except Exception as e:
+        st.error(f"Could not load data: {e}")
+        st.stop()
+
+    prices, rain, report = state.prepare(rp, rr)
+    if prices.empty:
+        st.error("No valid rows after cleaning.")
+        st.stop()
+
+    st.subheader("Filters")
+    coms = sorted(prices["commodity"].unique())
+    mkts = sorted(prices["market"].unique())
+    sel_c = st.multiselect("Commodities", coms, default=coms)
+    sel_m = st.multiselect("Markets", mkts, default=mkts)
+    dmin, dmax = prices["date"].min().date(), prices["date"].max().date()
+    dr = st.date_input("Date range", (dmin, dmax), min_value=dmin, max_value=dmax)
+    d0, d1 = (pd.Timestamp(dr[0]), pd.Timestamp(dr[1])) if len(dr) == 2 else (pd.Timestamp(dmin), pd.Timestamp(dmax))
+
+    with st.expander("⚖️ Risk-score weights"):
+        w = {k: st.slider(LABELS[k], 0.0, 1.0, v, 0.05) for k, v in DEFAULT_WEIGHTS.items()}
+        if sum(w.values()) == 0:
+            w = DEFAULT_WEIGHTS
+        tot = sum(w.values())
+        w = {k: v / tot for k, v in w.items()}
+        st.caption("Weights are normalised to sum to 1.")
+
+if not sel_c or not sel_m:
+    st.warning("Select at least one commodity and one market.")
+    st.stop()
+
+comp = state.risk_components(prices, rain, tuple(sorted(w.items())))
+mask = prices["commodity"].isin(sel_c) & prices["market"].isin(sel_m) & prices["date"].between(d0, d1)
+cmask = comp["commodity"].isin(sel_c) & comp["market"].isin(sel_m) & comp["date"].between(d0, d1) if not comp.empty else []
+st.session_state["bundle"] = {
+    "prices": prices[mask], "all_prices": prices, "rain": rain[rain["date"].between(d0, d1)],
+    "comp": comp[cmask] if not comp.empty else comp, "report": report, "synthetic": synthetic,
+    "source": source, "weights": w, "range": (d0, d1)}
+
+pg = st.navigation([
+    st.Page("pages/overview.py", title="Overview", icon="📊", default=True),
+    st.Page("pages/commodity_intelligence.py", title="Commodity Intelligence", icon="🥕"),
+    st.Page("pages/surplus_risk.py", title="Surplus & Wastage Risk", icon="⚠️"),
+    st.Page("pages/price_forecasting.py", title="Price Forecasting", icon="📈"),
+    st.Page("pages/weather_analysis.py", title="Weather & Seasonality", icon="🌧️"),
+    st.Page("pages/market_comparison.py", title="Market Comparison", icon="🏪"),
+    st.Page("pages/insights.py", title="Insights & Recommendations", icon="💡"),
+    st.Page("pages/data_quality.py", title="Data & Quality", icon="🧪"),
+    st.Page("pages/about.py", title="About the Project", icon="🎓"),
+])
+pg.run()
