@@ -68,7 +68,11 @@ data/sample (synth) ─┘                                       ├─► risk_
 | `src/risk_scoring.py` | Risk components, score, categories, explanations, validation |
 | `src/forecasting.py` | Baselines, Holt-Winters, Gradient Boosting, evaluation, intervals |
 | `src/insights.py` | Threshold-based insights and recommendations |
-| `pages/*.py` | 9 dashboard pages |
+| `sql/01_schema.sql` | Star schema DDL: `dim_date`, `dim_market`, `dim_commodity`, `fact_price`, `fact_rainfall` |
+| `sql/02_views.sql` | Analytical views: momentum, spike days, seasonality, market gaps, arrival anomalies |
+| `sql/03_analysis.sql` | Named business-question queries (parsed by the SQL Explorer page) |
+| `src/sql_store.py` | Builds the SQLite warehouse and executes the SQL catalog |
+| `pages/*.py` | 10 dashboard pages |
 | `scripts/` | Real-data downloaders (data.gov.in prices, rainfall) |
 
 ## 5. Methodology
@@ -93,6 +97,8 @@ Low < 0.33 ≤ Moderate < 0.60 ≤ High
 
 **Forecasting**: daily series (gaps ≤7 days interpolated). Last 30 days held out chronologically (no leakage). Models: Naive, Seasonal-naive (7-day) baselines; Holt-Winters ETS (log, damped additive trend, weekly season); Gradient Boosting on lags 1–28 + day-of-year terms (recursive). Metrics: MAE, RMSE, MAPE and skill vs best baseline. The lowest-MAE model is refit on all data; 95% intervals are approximate, from hold-out errors widening with √h. Requires ≥120 observations.
 
+**SQL layer**: `src/sql_store.py` loads the cleaned data into a SQLite star schema (`sql/01_schema.sql`) and creates analytical views (`sql/02_views.sql`) with window functions (moving averages, rolling volatility, arrival z-scores). `sql/03_analysis.sql` holds the business questions shown on the SQL Explorer page: gap-and-islands crash episodes, cross-market spreads, `LAG` month-on-month moves, conditional-aggregation seasonality pivots and aggregate-only Pearson correlations. The database is in-memory per session, so any query can be inspected in the page's playground.
+
 ## 6. Installation & running (beginner steps)
 1. Install Python 3.10+ from python.org.
 2. Open a terminal in this folder.
@@ -102,18 +108,14 @@ Low < 0.33 ≤ Moderate < 0.60 ≤ High
 4. `pip install -r requirements.txt`
 5. `streamlit run app.py` → the browser opens at http://localhost:8501.
 6. The app starts with the labelled **synthetic sample**. To use real data, either upload a CSV in the sidebar or place AGMARKNET exports in `data/raw/` (rainfall files must contain `rain` in the filename) and choose *Real files in data/raw*.
-7. Optional live API: get a key at data.gov.in, then
-   ```python
-   from src.data_collection import fetch_datagov_prices, save_snapshot
-   save_snapshot(fetch_datagov_prices(api_key="YOUR_KEY", state="Karnataka"))
-   ```
-   Run daily to build history (the feed only holds the latest day).
+7. Live data: get a free key at data.gov.in → My Account → API key, paste it into the sidebar's **Live data from data.gov.in** panel and click **Fetch latest snapshot** - the app pulls the latest Karnataka mandi prices, saves a dated snapshot into `data/raw/` and reloads. AGMARKNET publishes once a day, so this is the latest available data, not tick-by-tick quotes.
+8. Automatic daily refresh: add `DATA_GOV_IN_API_KEY` as a GitHub Actions secret (Settings → Secrets and variables → Actions). `.github/workflows/refresh-data.yml` then fetches a snapshot every morning and commits it, so history keeps growing without you running anything.
 
 ### Tests
-`pytest -q` runs 19 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, and a test on the real data.gov.in record format, a price-only (no arrivals) test, and a render test of all 9 dashboard pages.
+`pytest -q` runs 25 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the live-fetch parser, the SQLite star schema + every catalog query, and a render test of all 10 dashboard pages.
 
 ## 7. Dashboard pages
-Overview · Commodity Intelligence · Surplus & Wastage Risk · Price Forecasting · Weather & Seasonality · Market Comparison · Insights & Recommendations · Data & Quality · About the Project (mirrors the presentation: objectives, methodology, architecture, literature). All pages respond to the sidebar commodity/market/date filters; CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights page.
+Overview · Commodity Intelligence · Surplus & Wastage Risk · Price Forecasting · Weather & Seasonality · Market Comparison · Insights & Recommendations · Data & Quality · SQL Explorer · About the Project (mirrors the presentation: objectives, methodology, architecture, literature). All pages respond to the sidebar commodity/market/date filters; CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights page. The SQL Explorer runs the queries in `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, and lets you run your own SQL.
 
 ## 8. Screenshots
 _Add screenshots to `reports/screenshots/` after running with real data._

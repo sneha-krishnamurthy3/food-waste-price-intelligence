@@ -3,7 +3,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 PAGES = ["overview", "commodity_intelligence", "surplus_risk", "price_forecasting",
-         "weather_analysis", "market_comparison", "insights", "data_quality", "about"]
+         "weather_analysis", "market_comparison", "insights", "data_quality", "sql_explorer", "about"]
 
 
 @pytest.mark.parametrize("page", PAGES)

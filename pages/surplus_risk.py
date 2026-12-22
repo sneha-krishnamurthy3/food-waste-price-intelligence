@@ -32,7 +32,9 @@ st.plotly_chart(style(px.bar(long, x="commodity", y="value", color="factor", bar
 st.subheader("Market-level indicators & explanations")
 cat = st.multiselect("Show categories", list(RISK_COLOURS), default=list(RISK_COLOURS))
 show = latest[latest["risk_category"].isin(cat)][["commodity", "market", "date", "risk_score", "risk_category",
-                                                  "arrival_ratio", "price_change_14d_%", "explanation"]].round(2)
+                                                  "arrival_ratio", "price_change_14d_%", "explanation"]]
+num = show.select_dtypes("number").columns
+show = show.assign(**{c: show[c].round(2) for c in num})
 st.dataframe(show, use_container_width=True, hide_index=True)
 alerts = latest[(latest["arrival_ratio"] >= 1.3) & (latest["price_change_14d_%"] <= -10)]
 st.subheader(f"High-arrival + falling-price alerts ({len(alerts)})")

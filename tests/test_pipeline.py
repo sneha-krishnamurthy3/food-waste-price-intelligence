@@ -107,3 +107,20 @@ def test_price_only_data_without_arrivals(data):
     lat = latest_risk(comp)
     assert lat["risk_score"].notna().all() and lat["arrival_anomaly"].isna().all()
     generate(p, lat, commodity_ranking(lat))
+
+
+def test_fetch_datagov_prices_parses_records(monkeypatch):
+    class _Resp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"records": [{"state": "Karnataka", "district": "Bangalore",
+                                 "market": "Binny Mill (F&V), Bangalore", "commodity": "Tomato",
+                                 "variety": "Tomato", "arrival_date": "22/12/2026",
+                                 "min_price": 1000, "max_price": 1200, "modal_price": 1100}]}
+
+    monkeypatch.setattr("requests.get", lambda *a, **k: _Resp())
+    df = dc.fetch_datagov_prices(api_key="test")
+    assert len(df) == 1 and df.iloc[0]["commodity"] == "Tomato"
+    assert list(df.columns) == dc.PRICE_COLS

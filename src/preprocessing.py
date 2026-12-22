@@ -29,8 +29,8 @@ def clean_prices(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df["commodity"] = _std_name(df["commodity"], COMMODITY_ALIASES)
     df["market"] = _std_name(df["market"], MARKET_ALIASES)
     for c in ["state", "variety"]:
-        df[c] = df[c].fillna("Unknown").astype(str).str.strip().str.title()
-    df["district"] = _std_name(df["district"].fillna("Unknown"), DISTRICT_ALIASES)
+        df[c] = df[c].astype(object).fillna("Unknown").astype(str).str.strip().str.title()
+    df["district"] = _std_name(df["district"].astype(object).fillna("Unknown"), DISTRICT_ALIASES)
 
     rep["invalid_dates"] = int(df["date"].isna().sum())
     df = df.dropna(subset=["date"])

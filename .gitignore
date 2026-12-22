@@ -6,5 +6,6 @@ __pycache__/
 .env
 models/*.pkl
 
-# Generated (synthetic) dataset - see data/raw/SOURCES.md. Never commit as real data.
-data/raw/agmarknet_karnataka_2015_2026_full.csv
+# Generated (synthetic) datasets - see data/raw/SOURCES.md. Never commit as real data.
+data/sample/SYNTHETIC_agmarknet_karnataka_2015_2026_full.csv
+data/processed/*.db

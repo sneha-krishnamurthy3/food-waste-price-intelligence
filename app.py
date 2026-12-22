@@ -1,4 +1,6 @@
 """Food Waste and Price Intelligence: An AI-Assisted Agricultural Market Analysis and Early Warning System.  Run:  streamlit run app.py"""
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 from src import data_collection as dc
@@ -19,6 +21,24 @@ with st.sidebar:
     options = ["Synthetic sample (demo)", "Upload CSV"] + (["Real files in data/raw"] if raw_available else [])
     src_choice = st.radio("Data source", options, index=2 if raw_available else 0,
                           help="Real data always takes priority; synthetic data is labelled on every page.")
+    with st.expander("🔄 Live data from data.gov.in"):
+        st.caption("AGMARKNET publishes once a day, so this fetches the **latest available** mandi prices "
+                   "for Karnataka - not tick-by-tick quotes. Snapshots are saved to data/raw and merged "
+                   "with the history. Get a free API key at data.gov.in → My Account → API key.")
+        live_key = st.text_input("API key", type="password",
+                                 placeholder="optional if DATA_GOV_IN_API_KEY is set")
+        if st.button("⬇️ Fetch latest snapshot"):
+            try:
+                with st.spinner("Contacting data.gov.in…"):
+                    live = dc.fetch_datagov_prices(api_key=live_key or None)
+                if live.empty:
+                    st.warning("No records returned. Check the API key (data.gov.in → My Account → API key).")
+                else:
+                    saved = dc.save_snapshot(live)
+                    st.success(f"Saved {len(live):,} rows to {Path(saved).name}. Reloading…")
+                    st.rerun()
+            except Exception as e:
+                st.error(f"Live fetch failed: {e}")
     synthetic, source = False, src_choice
     try:
         if src_choice.startswith("Synthetic"):
@@ -86,6 +106,7 @@ pg = st.navigation([
     st.Page("pages/market_comparison.py", title="Market Comparison", icon="🏪"),
     st.Page("pages/insights.py", title="Insights & Recommendations", icon="💡"),
     st.Page("pages/data_quality.py", title="Data & Quality", icon="🧪"),
+    st.Page("pages/sql_explorer.py", title="SQL Explorer", icon="🗄️"),
     st.Page("pages/about.py", title="About the Project", icon="🎓"),
 ])
 pg.run()

@@ -20,6 +20,9 @@ def risk_components(prices: pd.DataFrame, rain: pd.DataFrame, weights: tuple):
 
 def get() -> dict:
     """Return the current filtered dataset bundle set by app.py's sidebar."""
+    if "bundle" not in st.session_state:
+        st.warning("This page was opened directly. Go to the **Overview** page first so the data and filters load.")
+        st.stop()
     return st.session_state["bundle"]
 
 
