@@ -108,7 +108,10 @@ def all_components(df: pd.DataFrame, rain_df: pd.DataFrame | None, weights: dict
 
 
 def latest_risk(comp: pd.DataFrame) -> pd.DataFrame:
-    """Most recent observed day per pair, with category and explanation."""
+    """Most recent observed day per pair, with category and explanation (empty-safe)."""
+    need = {"date", "commodity", "market", "modal_price", "risk_score"}
+    if comp.empty or not need <= set(comp.columns):
+        return pd.DataFrame(columns=["date", "commodity", "market", "risk_score", "risk_category", "explanation"])
     obs = comp.dropna(subset=["modal_price", "risk_score"])
     last = obs.sort_values("date").groupby(["commodity", "market"]).tail(1).copy()
     last["risk_category"] = last["risk_score"].apply(categorise)
