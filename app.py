@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 from src import data_collection as dc
 from src.config import DEFAULT_WEIGHTS
 from src.risk_scoring import LABELS
@@ -73,27 +72,6 @@ with st.sidebar:
     [data-testid="stMain"] {{ overflow: auto; }}
     [data-testid="stMain"] .block-container {{ transform-origin: top left; transform: scale({zoom / 100:.2f}); }}
     </style>""", unsafe_allow_html=True)
-    # Trackpad pinch arrives as Ctrl+wheel in Chromium; forward it to the page zoom.
-    # The sidebar slider stays the default control; a pinch overrides it until reload.
-    components.html("""
-<script>
-(function () {
-  const doc = window.parent.document, KEY = "fwp_pinch_zoom";
-  const target = () => doc.querySelector("[data-testid='stMain'] .block-container");
-  if (!window.parent.__fwpPinch) {
-    window.parent.__fwpPinch = true;
-    doc.addEventListener("wheel", (e) => {
-      if (!e.ctrlKey) return;
-      e.preventDefault();
-      const z = Math.min(4, Math.max(1,
-        parseFloat(localStorage.getItem(KEY) || "1") * (e.deltaY < 0 ? 1.1 : 0.9)));
-      localStorage.setItem(KEY, z);
-      const m = target();
-      if (m) m.style.transform = "scale(" + z + ")";
-    }, { passive: false });
-  }
-})();
-</script>""", height=0)
     try:
         if dc.has_raw_prices():
             rp, rr = dc.load_raw_folder()
