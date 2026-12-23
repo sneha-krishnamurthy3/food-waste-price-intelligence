@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 from src import data_collection as dc
 from src.config import DEFAULT_WEIGHTS
 from src.risk_scoring import LABELS
@@ -63,11 +64,32 @@ with st.sidebar:
             except Exception as e:
                 st.error(f"Live fetch failed: {e}")
     with st.expander("🔍 Page zoom"):
-        zoom = st.slider("Zoom the main content", 80, 150, 100, 5, format="%d%%",
-                         help="Scales the whole main page - text, charts and tables together. The sidebar "
-                              "stays fixed so this control is always reachable. In a normal browser, "
-                              "Ctrl +/- also zooms the page.")
+        zoom = st.slider("Zoom the page", 50, 400, 100, 5, format="%d%%",
+                         help="Scales the main page - text, charts and tables together - like browser zoom. "
+                              "The sidebar stays fixed so this control is always reachable. At high zoom "
+                              "the layout stacks automatically. In a normal browser, Ctrl +/- also works.")
     st.markdown(f"<style>[data-testid='stMain'] {{ zoom: {zoom / 100:.2f}; }}</style>", unsafe_allow_html=True)
+    # Trackpad pinch arrives as Ctrl+wheel in Chromium; forward it to the page zoom.
+    # The sidebar slider stays the default control; a pinch overrides it until reload.
+    components.html("""
+<script>
+(function () {
+  const doc = window.parent.document, KEY = "fwp_pinch_zoom";
+  const main = () => doc.querySelector("[data-testid='stMain']");
+  if (!window.parent.__fwpPinch) {
+    window.parent.__fwpPinch = true;
+    doc.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const z = Math.min(4, Math.max(0.5,
+        parseFloat(localStorage.getItem(KEY) || "1") * (e.deltaY < 0 ? 1.1 : 0.9)));
+      localStorage.setItem(KEY, z);
+      const m = main();
+      if (m) m.style.zoom = z;
+    }, { passive: false });
+  }
+})();
+</script>""", height=0)
     if zoom > 110:  # CSS zoom does not trigger media queries, so stack the columns explicitly
         st.markdown("""<style>
         [data-testid='stMain'] [data-testid='stHorizontalBlock']{flex-wrap:wrap}
