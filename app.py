@@ -17,8 +17,9 @@ st.markdown("""<style>
 [data-testid="stMetricValue"] p,[data-testid="stMetricLabel"] p{
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important}
 .block-container{padding-top:1.6rem}
-/* the hover toolbar overlaps long chart titles at narrow widths; drag-zoom + double-click reset still work */
-.modebar{display:none !important}
+/* the hover toolbar carries the per-chart zoom controls; keep it subtle */
+.modebar{opacity:.6}
+.modebar:hover{opacity:1}
 div[data-testid="stSidebarNav"] li a span{font-size:0.95rem}
 /* responsive: never squeeze side-by-side blocks - wrap instead */
 @media (max-width: 1100px){

@@ -40,7 +40,10 @@ r.plotly_chart(style(px.scatter(pva, x="arrivals_tonnes", y="modal_price", color
                                 title="Arrivals vs price (weekly means)", opacity=0.6)), use_container_width=True)
 d = df[df["commodity"] == com]
 l, r = st.columns(2)
-l.plotly_chart(style(px.box(d, x="market", y="modal_price", title="Price distribution by market")), use_container_width=True)
+box = px.box(d, x="market", y="modal_price", title="Price distribution by market")
+box.update_xaxes(tickangle=-45)
+l.plotly_chart(style(box, h=460), use_container_width=True, config={"scrollZoom": True})
+l.caption("Drag a box to zoom into a few markets, scroll to zoom, double-click to reset — or narrow the Markets filter in the sidebar.")
 sp = seasonal_profile(d)
 r.plotly_chart(style(palette(px.line(sp, x="month", y=["modal_price_index", "arrivals_tonnes_index"], markers=True,
                                     title="Seasonal index (1.0 = annual average)"))), use_container_width=True)

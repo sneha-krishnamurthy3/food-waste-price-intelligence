@@ -13,6 +13,8 @@ def style(fig: go.Figure, h: int = 380) -> go.Figure:
     # Left-aligned titles keep clear of Plotly's hover toolbar in the top-right corner.
     fig.update_layout(template=TEMPLATE, height=h, margin=dict(l=10, r=10, t=56, b=10),
                       title=dict(x=0, xanchor="left"),
+                      modebar=dict(orientation="h", remove=["lasso2d", "select2d"]),
+                      dragmode="zoom",
                       legend=dict(orientation="h", y=-0.2), colorway=PALETTE, hovermode="x unified")
     return fig
 
