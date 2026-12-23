@@ -65,24 +65,24 @@ with st.sidebar:
             except Exception as e:
                 st.error(f"Live fetch failed: {e}")
     with st.expander("🔍 Page zoom"):
-        zoom = st.slider("Zoom the page", 50, 400, 100, 5, format="%d%%",
-                         help="Scales the main page - text, charts and tables together - like browser zoom. "
-                              "The sidebar stays fixed so this control is always reachable. At high zoom "
-                              "the layout stacks automatically. In a normal browser, Ctrl +/- also works.")
-    st.markdown(f"<style>[data-testid='stMain'] {{ zoom: {zoom / 100:.2f}; }}</style>", unsafe_allow_html=True)
+        zoom = st.slider("Zoom the page", 100, 400, 100, 5, format="%d%%",
+                         help="Magnifies the whole page like browser zoom: the layout and alignment stay "
+                              "exactly the same, everything just gets bigger. Zoom out stops at 100% "
+                              "(normal screen size). In a normal browser, Ctrl +/- also works.")
+    st.markdown(f"<style>.stApp {{ zoom: {zoom / 100:.2f}; }}</style>", unsafe_allow_html=True)
     # Trackpad pinch arrives as Ctrl+wheel in Chromium; forward it to the page zoom.
     # The sidebar slider stays the default control; a pinch overrides it until reload.
     components.html("""
 <script>
 (function () {
   const doc = window.parent.document, KEY = "fwp_pinch_zoom";
-  const main = () => doc.querySelector("[data-testid='stMain']");
+  const main = () => doc.querySelector(".stApp");
   if (!window.parent.__fwpPinch) {
     window.parent.__fwpPinch = true;
     doc.addEventListener("wheel", (e) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
-      const z = Math.min(4, Math.max(0.5,
+      const z = Math.min(4, Math.max(1,
         parseFloat(localStorage.getItem(KEY) || "1") * (e.deltaY < 0 ? 1.1 : 0.9)));
       localStorage.setItem(KEY, z);
       const m = main();
@@ -91,12 +91,6 @@ with st.sidebar:
   }
 })();
 </script>""", height=0)
-    if zoom > 110:  # CSS zoom does not trigger media queries, so stack the columns explicitly
-        st.markdown("""<style>
-        [data-testid='stMain'] [data-testid='stHorizontalBlock']{flex-wrap:wrap}
-        [data-testid='stMain'] [data-testid='stHorizontalBlock'] > [data-testid='stColumn'],
-        [data-testid='stMain'] [data-testid='stHorizontalBlock'] > [data-testid='column']{min-width:100% !important;flex:1 1 100% !important}
-        </style>""", unsafe_allow_html=True)
     try:
         if dc.has_raw_prices():
             rp, rr = dc.load_raw_folder()
