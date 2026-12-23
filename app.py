@@ -10,17 +10,40 @@ from src import state
 
 st.set_page_config(page_title="Food Waste and Price Intelligence", page_icon="🌾", layout="wide")
 st.markdown("""<style>
-[data-testid="stMetricValue"]{font-size:1.6rem} .block-container{padding-top:1.6rem}
+[data-testid="stMetricValue"]{font-size:1.3rem;overflow-wrap:break-word}
+[data-testid="stMetricLabel"]{overflow-wrap:break-word}
+[data-testid="stMetricValue"] .stMarkdownEllipsis,[data-testid="stMetricLabel"] .stMarkdownEllipsis,
+[data-testid="stMetricValue"] p,[data-testid="stMetricLabel"] p{
+  white-space:normal !important;overflow:visible !important;text-overflow:clip !important}
+.block-container{padding-top:1.6rem}
+/* the hover toolbar overlaps long chart titles at narrow widths; drag-zoom + double-click reset still work */
+.modebar{display:none !important}
 div[data-testid="stSidebarNav"] li a span{font-size:0.95rem}
+/* responsive: never squeeze side-by-side blocks - wrap instead */
+@media (max-width: 1100px){
+  [data-testid="stHorizontalBlock"]{flex-wrap:wrap}
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+  [data-testid="stHorizontalBlock"] > [data-testid="column"]{min-width:100% !important;flex:1 1 100% !important}
+  /* metric rows (5 KPIs) wrap compactly instead of one per line */
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetricLabel"]) > [data-testid="stColumn"]{min-width:160px !important;flex:1 1 160px !important}
+}
+@media (max-width: 900px){
+  h1{font-size:1.9rem !important}
+  h2{font-size:1.4rem !important}
+  h3{font-size:1.15rem !important}
+}
+@media (max-width: 640px){
+  .block-container{padding-left:0.9rem;padding-right:0.9rem}
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+  [data-testid="stHorizontalBlock"] > [data-testid="column"]{min-width:100% !important;flex:1 1 100% !important}
+  [data-testid="stMetricValue"]{font-size:1.25rem}
+  h1{font-size:1.5rem !important}
+}
 </style>""", unsafe_allow_html=True)
 
 with st.sidebar:
     st.title("🌾 Food Waste & Price Intelligence")
     st.caption("AI-assisted agricultural market analysis & early warning · Karnataka")
-    raw_available = dc.has_raw_prices()
-    options = ["Synthetic sample (demo)", "Upload CSV"] + (["Real files in data/raw"] if raw_available else [])
-    src_choice = st.radio("Data source", options, index=2 if raw_available else 0,
-                          help="Real data always takes priority; synthetic data is labelled on every page.")
     with st.expander("🔄 Live data from data.gov.in"):
         st.caption("AGMARKNET publishes once a day, so this fetches the **latest available** mandi prices "
                    "for Karnataka - not tick-by-tick quotes. Snapshots are saved to data/raw and merged "
@@ -39,26 +62,25 @@ with st.sidebar:
                     st.rerun()
             except Exception as e:
                 st.error(f"Live fetch failed: {e}")
-    synthetic, source = False, src_choice
+    with st.expander("🔍 Page zoom"):
+        zoom = st.slider("Zoom the main content", 80, 150, 100, 5, format="%d%%",
+                         help="Scales the whole main page - text, charts and tables together. The sidebar "
+                              "stays fixed so this control is always reachable. In a normal browser, "
+                              "Ctrl +/- also zooms the page.")
+    st.markdown(f"<style>[data-testid='stMain'] {{ zoom: {zoom / 100:.2f}; }}</style>", unsafe_allow_html=True)
+    if zoom > 110:  # CSS zoom does not trigger media queries, so stack the columns explicitly
+        st.markdown("""<style>
+        [data-testid='stMain'] [data-testid='stHorizontalBlock']{flex-wrap:wrap}
+        [data-testid='stMain'] [data-testid='stHorizontalBlock'] > [data-testid='stColumn'],
+        [data-testid='stMain'] [data-testid='stHorizontalBlock'] > [data-testid='column']{min-width:100% !important;flex:1 1 100% !important}
+        </style>""", unsafe_allow_html=True)
     try:
-        if src_choice.startswith("Synthetic"):
+        if dc.has_raw_prices():
+            rp, rr = dc.load_raw_folder()
+            synthetic, source = False, "data/raw: " + ", ".join(sorted(rp["source"].dropna().unique())[:5])
+        else:
             rp, rr = dc.load_sample()
             synthetic, source = True, "SYNTHETIC SAMPLE (not government data)"
-        elif src_choice == "Upload CSV":
-            fp = st.file_uploader("AGMARKNET price/arrival CSV", type=["csv", "xls", "xlsx"],
-                                  help="Columns like: Price Date, Market Name, Commodity, Min/Max/Modal Price (Rs./Quintal), Arrivals (Tonnes)")
-            fr = st.file_uploader("Rainfall CSV (optional)", type=["csv", "xls", "xlsx"], help="Columns: date, district, rainfall_mm")
-            if fp is None:
-                st.info("Upload a price CSV to begin. Showing nothing until then.")
-                st.stop()
-            rp = dc.read_price_csv(fp, f"UPLOAD:{fp.name}")
-            rr = dc.read_rain_csv(fr, f"UPLOAD:{fr.name}") if fr else pd.DataFrame(columns=["date", "district", "rainfall_mm", "source"])
-            source = f"Uploaded: {fp.name}" + (f" + {fr.name}" if fr else "")
-        else:
-            rp, rr = dc.load_raw_folder()
-            if rr.empty:  # fall back to any real rainfall file shipped in data/raw
-                pass
-            source = "data/raw: " + ", ".join(sorted(rp["source"].dropna().unique())[:5])
     except Exception as e:
         st.error(f"Could not load data: {e}")
         st.stop()

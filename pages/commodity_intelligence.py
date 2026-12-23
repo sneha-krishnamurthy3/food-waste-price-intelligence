@@ -1,3 +1,4 @@
+import pandas as pd
 import plotly.express as px
 import streamlit as st
 from src import state
@@ -5,7 +6,7 @@ from src.preprocessing import daily_series
 from src.statistical_analysis import add_rolling, change_metrics, detect_anomalies, summary_stats, STAT_HELP
 from src.statistical_analysis import seasonal_profile
 from src.eda import price_vs_arrivals
-from src.visualisations import price_with_ma, style
+from src.visualisations import price_with_ma, style, palette
 
 b = state.get()
 st.title("🥕 Commodity Intelligence")
@@ -27,7 +28,10 @@ c[3].metric("CV", f"{s['cv_pct']:.1f}%", help=STAT_HELP["CV %"])
 for i, k in enumerate(["weekly_%", "monthly_%"]):
     if k in ch:
         c[4 + i].metric(k.replace("_%", " change"), f"{ch[k]:+.1f}%")
-st.plotly_chart(price_with_ma(t, f"{com} — {mk}"), use_container_width=True)
+win = st.radio("Chart window", ["6M", "1Y", "2Y", "All"], index=1, horizontal=True,
+               help="The full history spans several years; a shorter window keeps the daily price, 7-day and 30-day averages readable.")
+tw = t if win == "All" else t[t.index >= t.index.max() - pd.Timedelta(days={"6M": 183, "1Y": 365, "2Y": 730}[win])]
+st.plotly_chart(price_with_ma(tw, f"{com} — {mk}"), use_container_width=True)
 l, r = st.columns(2)
 l.plotly_chart(style(px.bar(ts.resample("W").sum().reset_index(), x="date", y="arrivals_tonnes",
                             title="Weekly arrivals (tonnes)")), use_container_width=True)
@@ -38,13 +42,13 @@ d = df[df["commodity"] == com]
 l, r = st.columns(2)
 l.plotly_chart(style(px.box(d, x="market", y="modal_price", title="Price distribution by market")), use_container_width=True)
 sp = seasonal_profile(d)
-r.plotly_chart(style(px.line(sp, x="month", y=["modal_price_index", "arrivals_tonnes_index"], markers=True,
-                             title="Seasonal index (1.0 = annual average)")), use_container_width=True)
+r.plotly_chart(style(palette(px.line(sp, x="month", y=["modal_price_index", "arrivals_tonnes_index"], markers=True,
+                                    title="Seasonal index (1.0 = annual average)"))), use_container_width=True)
 st.subheader("Unusual changes (anomaly detection)")
 st.caption("Isolation Forest on [seasonal arrival z-score, 7-day price change, 30-day volatility] compared with a simple "
            "|z|>3 rule baseline. Flags are candidates for review, not confirmed events.")
 an = detect_anomalies(ts)
-fig = px.line(an.reset_index(), x="date", y="modal_price", title="Detected anomalies")
+fig = palette(px.line(an.reset_index(), x="date", y="modal_price", title="Detected anomalies"))
 pts = an[an["iforest_anomaly"]].reset_index()
 fig.add_scatter(x=pts["date"], y=pts["modal_price"], mode="markers", name="Isolation Forest", marker=dict(color="#c62828", size=8))
 zp = an[an["zscore_anomaly"]].reset_index()

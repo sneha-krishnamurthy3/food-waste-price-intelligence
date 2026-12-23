@@ -4,7 +4,7 @@ from src import state
 from src.eda import with_rain
 from src.preprocessing import daily_series
 from src.statistical_analysis import seasonal_profile, correlation_table
-from src.visualisations import style, heatmap
+from src.visualisations import style, heatmap, palette
 
 b = state.get()
 st.title("🌧️ Weather & Seasonal Analytics")
@@ -21,7 +21,7 @@ if rain.empty:
     st.stop()
 dists = sorted(set(rain["district"]) & set(df["district"]))
 rm = rain[rain["district"].isin(dists)].set_index("date").groupby("district")["rainfall_mm"].resample("MS").sum().reset_index()
-st.plotly_chart(style(px.line(rm, x="date", y="rainfall_mm", color="district", title="Monthly rainfall (mm)")),
+st.plotly_chart(style(palette(px.line(rm, x="date", y="rainfall_mm", color="district", title="Monthly rainfall (mm)"))),
                 use_container_width=True)
 c1, c2 = st.columns(2)
 com = c1.selectbox("Commodity", sorted(df["commodity"].unique()))

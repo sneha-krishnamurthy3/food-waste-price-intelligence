@@ -3,7 +3,7 @@ import streamlit as st
 from src import state
 from src.config import RISK_COLOURS
 from src.risk_scoring import latest_risk, commodity_ranking, validate, COMPONENTS, LABELS, __doc__ as METHOD
-from src.visualisations import risk_bar, style
+from src.visualisations import risk_bar, style, palette
 
 b = state.get()
 st.title("⚠️ Potential Surplus & Wastage Risk")
@@ -28,7 +28,7 @@ st.subheader("Contributing factors")
 long = rank.melt("commodity", COMPONENTS, "factor", "value")
 long["factor"] = long["factor"].map(LABELS)
 st.plotly_chart(style(px.bar(long, x="commodity", y="value", color="factor", barmode="group",
-                             title="Component scores (0–1, mean across markets)")), use_container_width=True)
+                             title="Component scores (0-1, market mean)")), use_container_width=True)
 st.subheader("Market-level indicators & explanations")
 cat = st.multiselect("Show categories", list(RISK_COLOURS), default=list(RISK_COLOURS))
 show = latest[latest["risk_category"].isin(cat)][["commodity", "market", "date", "risk_score", "risk_category",
@@ -44,7 +44,7 @@ for _, r in alerts.iterrows():
 st.subheader("Historical risk trend")
 c = st.selectbox("Commodity", sorted(comp["commodity"].unique()))
 h = comp[comp["commodity"] == c].set_index("date").groupby("market")["risk_score"].resample("W").mean().reset_index()
-fig = px.line(h, x="date", y="risk_score", color="market", title=f"Weekly mean risk score — {c}")
+fig = palette(px.line(h, x="date", y="risk_score", color="market", title=f"Weekly mean risk score — {c}"))
 fig.add_hline(y=0.6, line_dash="dot", line_color=RISK_COLOURS["High"])
 fig.add_hline(y=0.33, line_dash="dot", line_color=RISK_COLOURS["Moderate"])
 st.plotly_chart(style(fig), use_container_width=True)
