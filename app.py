@@ -66,17 +66,20 @@ with st.sidebar:
                 st.error(f"Live fetch failed: {e}")
     with st.expander("🔍 Page zoom"):
         zoom = st.slider("Zoom the page", 100, 400, 100, 5, format="%d%%",
-                         help="Magnifies the whole page like browser zoom: the layout and alignment stay "
-                              "exactly the same, everything just gets bigger. Zoom out stops at 100% "
-                              "(normal screen size). In a normal browser, Ctrl +/- also works.")
-    st.markdown(f"<style>.stApp {{ zoom: {zoom / 100:.2f}; }}</style>", unsafe_allow_html=True)
+                         help="Magnifies the main page without re-flowing it: the layout and alignment stay "
+                              "exactly the same, everything just gets bigger (scroll to reach the edges). "
+                              "Zoom out stops at 100%. In a normal browser, Ctrl +/- also works.")
+    st.markdown(f"""<style>
+    [data-testid="stMain"] {{ overflow: auto; }}
+    [data-testid="stMain"] .block-container {{ transform-origin: top left; transform: scale({zoom / 100:.2f}); }}
+    </style>""", unsafe_allow_html=True)
     # Trackpad pinch arrives as Ctrl+wheel in Chromium; forward it to the page zoom.
     # The sidebar slider stays the default control; a pinch overrides it until reload.
     components.html("""
 <script>
 (function () {
   const doc = window.parent.document, KEY = "fwp_pinch_zoom";
-  const main = () => doc.querySelector(".stApp");
+  const target = () => doc.querySelector("[data-testid='stMain'] .block-container");
   if (!window.parent.__fwpPinch) {
     window.parent.__fwpPinch = true;
     doc.addEventListener("wheel", (e) => {
@@ -85,8 +88,8 @@ with st.sidebar:
       const z = Math.min(4, Math.max(1,
         parseFloat(localStorage.getItem(KEY) || "1") * (e.deltaY < 0 ? 1.1 : 0.9)));
       localStorage.setItem(KEY, z);
-      const m = main();
-      if (m) m.style.zoom = z;
+      const m = target();
+      if (m) m.style.transform = "scale(" + z + ")";
     }, { passive: false });
   }
 })();
