@@ -75,7 +75,8 @@ data/sample (synth) ─┘                                       ├─► risk_
 | `sql/02_views.sql` | Analytical views: momentum, spike days, seasonality, market gaps, arrival anomalies |
 | `sql/03_analysis.sql` | Named business-question queries (parsed by the SQL Explorer page) |
 | `src/sql_store.py` | Builds the SQLite warehouse and executes the SQL catalog |
-| `pages/*.py` | 10 dashboard pages |
+| `src/produce.py` | Fruit/vegetable grouping (AGMARKNET's official commodity groups) and the shared produce page |
+| `pages/*.py` | 12 dashboard pages |
 | `scripts/` | Real-data downloaders (data.gov.in prices, rainfall) |
 
 ## 5. Methodology
@@ -115,10 +116,10 @@ Low < 0.33 ≤ Moderate < 0.60 ≤ High
 8. Automatic daily refresh: add `DATA_GOV_IN_API_KEY` as a GitHub Actions secret (Settings → Secrets and variables → Actions). `.github/workflows/refresh-data.yml` then fetches a snapshot every morning and commits it, so history keeps growing without you running anything.
 
 ### Tests
-`pytest -q` runs 25 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the live-fetch parser, the SQLite star schema + every catalog query, and a render test of all 10 dashboard pages.
+`pytest -q` runs 30 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and a render test of all 12 dashboard pages.
 
 ## 7. Dashboard pages
-Overview · Commodity Intelligence · Surplus & Wastage Risk · Price Forecasting · Weather & Seasonality · Market Comparison · Insights & Recommendations · Data & Quality · SQL Explorer · About the Project (mirrors the presentation: objectives, methodology, architecture, literature). All pages respond to the sidebar commodity/market/date filters; CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights page. The SQL Explorer runs the queries in `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, and lets you run your own SQL. The sidebar's **Page zoom** control (50-400%) scales the whole page like browser zoom, and a trackpad pinch gesture (Ctrl+wheel) zooms too.
+Overview · Vegetables · Fruits · Commodity Intelligence · Surplus & Wastage Risk · Price Forecasting · Weather & Seasonality · Market Comparison · Insights & Recommendations · Data & Quality · SQL Explorer · About the Project (mirrors the presentation: objectives, methodology, architecture, literature). All pages respond to the sidebar commodity/market/date filters; CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights page. The SQL Explorer runs the queries in `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, and lets you run your own SQL. The sidebar's **Page zoom** control (50-400%) scales the whole page like browser zoom, and a trackpad pinch gesture (Ctrl+wheel) zooms too.
 
 ## 8. Screenshots
 ![Overview](reports/screenshots/overview.jpeg)

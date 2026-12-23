@@ -101,6 +101,8 @@ def main():
 
     PARTIAL_DIR.mkdir(parents=True, exist_ok=True)
     out = Path(a.out)
+    merge_partials(out, a.start)  # bring the merged output up to date with existing partials
+    done = 0
     for c in a.commodities:
         part = PARTIAL_DIR / f"{_slug(c)}.csv"
         if part.exists() and not a.force:
@@ -115,9 +117,11 @@ def main():
             print(f"  {c}: incomplete ({len(df):,}/{total:,}) - not saved, rerun to continue", flush=True)
         else:
             df.to_csv(part, index=False)
-        merged = merge_partials(out, a.start)
-        if merged is not None:
-            print(f"  merged so far: {len(merged):,} rows -> {out}", flush=True)
+            done += 1
+            if done % 10 == 0:  # rebuilding the merged file is O(n); do it periodically, not every time
+                merged = merge_partials(out, a.start)
+                if merged is not None:
+                    print(f"  merged so far: {len(merged):,} rows -> {out}", flush=True)
 
     df = merge_partials(out, a.start)
     if df is None or df.empty:

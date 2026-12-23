@@ -1,0 +1,611 @@
+commodity,commodity_id,group_id,group_name
+Chicory(Chikori/Kasni),553,9,Beverages
+Cocoa,88,9,Beverages
+Coffee,41,9,Beverages
+Green Tea,483,9,Beverages
+Tea,40,9,Beverages
+Bajra(Pearl Millet/Cumbu),28,1,Cereals
+Barley(Jau),29,1,Cereals
+Barnyard Millet,461,1,Cereals
+Basmati Rice,569,1,Cereals
+Beaten Rice,216,1,Cereals
+Bejhar,577,1,Cereals
+Broken Rice,244,1,Cereals
+Browntop Millet,465,1,Cereals
+Chakhao(Black Rice),467,1,Cereals
+Foxtail Millet(Navane),104,1,Cereals
+Hybrid Cumbu,102,1,Cereals
+Jaee,442,1,Cereals
+Jowar(Sorghum),5,1,Cereals
+Kodo Millet(Varagu),101,1,Cereals
+Kutki,344,1,Cereals
+Little Millet ,498,1,Cereals
+Maize,4,1,Cereals
+Paddy(Basmati),343,1,Cereals
+Paddy(Common),2,1,Cereals
+Paddy(Fine/Superfine/Grade A),620,1,Cereals
+Paddy(Non-Basmati Aromatic/GI Tagged),621,1,Cereals
+Proso Millet,511,1,Cereals
+Quinoa,582,1,Cereals
+Ragi(Finger Millet),30,1,Cereals
+Rala,446,1,Cereals
+Rice,3,1,Cereals
+Rice(Fine/Superfine/Grade A),622,1,Cereals
+Rice(Non-Basmati Aromatic/GI Tagged),623,1,Cereals
+Sajje,225,1,Cereals
+Same/Savi,105,1,Cereals
+Soji,239,1,Cereals
+Sweet Corn ,534,1,Cereals
+T.V. Cumbu,103,1,Cereals
+Wheat,1,1,Cereals
+Arecanut(Betelnut/Supari),118,11,Drug and Narcotics
+Asalia,373,11,Drug and Narcotics
+Ashoka,435,11,Drug and Narcotics
+Ashwagandha,372,11,Drug and Narcotics
+Asparagus,363,11,Drug and Narcotics
+Atis,436,11,Drug and Narcotics
+Betal Leaves,121,11,Drug and Narcotics
+Betelvine,611,11,Drug and Narcotics
+Chandrashoor,367,11,Drug and Narcotics
+Coleus,470,11,Drug and Narcotics
+Isabgul(Psyllium),212,11,Drug and Narcotics
+Isbgol,488,11,Drug and Narcotics
+Lemongrass,496,11,Drug and Narcotics
+MENETC*3,550,11,Drug and Narcotics
+Mahua,283,11,Drug and Narcotics
+Mentha Oil,501,11,Drug and Narcotics
+Muesli,375,11,Drug and Narcotics
+Muleti,357,11,Drug and Narcotics
+Myrobolan(Harad),120,11,Drug and Narcotics
+Neem Fruits,503,11,Drug and Narcotics
+Palash flowers,370,11,Drug and Narcotics
+Poppy capsules,354,11,Drug and Narcotics
+Pupadia,376,11,Drug and Narcotics
+Sanai Seed,619,11,Drug and Narcotics
+Swan Plant (Green Herb),532,11,Drug and Narcotics
+Tendu Leaves/Kendu leaves/Bidi Leaves,562,11,Drug and Narcotics
+Tobacco,119,11,Drug and Narcotics
+Vatsanabha,366,11,Drug and Narcotics
+White Muesli,358,11,Drug and Narcotics
+basil,364,11,Drug and Narcotics
+dhawai flowers,371,11,Drug and Narcotics
+karanja seeds,368,11,Drug and Narcotics
+kutki,355,11,Drug and Narcotics
+liquor turmeric,361,11,Drug and Narcotics
+macoy,356,11,Drug and Narcotics
+nigella seeds,374,11,Drug and Narcotics
+pippali,360,11,Drug and Narcotics
+sanay,362,11,Drug and Narcotics
+stevia,369,11,Drug and Narcotics
+stone pulverizer,359,11,Drug and Narcotics
+vadang,365,11,Drug and Narcotics
+Almond(Badam),275,8,Dry Fruits
+Cashewnuts,33,8,Dry Fruits
+Chest Nut,614,8,Dry Fruits
+Dates,472,8,Dry Fruits
+Dry Grapes,231,8,Dry Fruits
+Fig (Dry),476,8,Dry Fruits
+Makhana(Foxnut),557,8,Dry Fruits
+Pine Nut(Chilgoza /Niyoza),507,8,Dry Fruits
+Pista(Pistachio),508,8,Dry Fruits
+Walnut,291,8,Dry Fruits
+Water chestnut,450,8,Dry Fruits
+Ambady/Mesta/Patson,346,4,Fibre Crops
+Cotton,15,4,Fibre Crops
+Jute,16,4,Fibre Crops
+Lint,233,4,Fibre Crops
+Sanai/Sunhemp,117,4,Fibre Crops
+Anthorium,326,14,Flowers
+Astera,190,14,Flowers
+BOP,327,14,Flowers
+Begonia,612,14,Flowers
+Calendula,409,14,Flowers
+Carnation,322,14,Flowers
+Chrysanthemum,331,14,Flowers
+Chrysanthemum(Loose),189,14,Flowers
+Clarkia,407,14,Flowers
+Cossandra,401,14,Flowers
+Daila(Chandni),329,14,Flowers
+Delha,339,14,Flowers
+Flowers-Others,566,14,Flowers
+Gamphrena,400,14,Flowers
+Gerbera,478,14,Flowers
+Gladiolus Bulb,311,14,Flowers
+Gladiolus Cut Flower,310,14,Flowers
+Glardia,391,14,Flowers
+Heliconia species,403,14,Flowers
+Irish,394,14,Flowers
+Jaffri,335,14,Flowers
+Jarbara,323,14,Flowers
+Jasmine,187,14,Flowers
+Kagda,490,14,Flowers
+Kakada,188,14,Flowers
+Kankambra,191,14,Flowers
+Kevda,410,14,Flowers
+Lilly,325,14,Flowers
+Limonia(status),399,14,Flowers
+Lotus,332,14,Flowers
+Lupine,408,14,Flowers
+Marget,336,14,Flowers
+Marigold(Calcutta),193,14,Flowers
+Marigold(loose),334,14,Flowers
+Marikozhunthu,431,14,Flowers
+Nerium,429,14,Flowers
+Orchid,328,14,Flowers
+Patti Calcutta,333,14,Flowers
+Pincushion Flower,506,14,Flowers
+Raibel,338,14,Flowers
+Rose(Local),321,14,Flowers
+Rose(Loose)),186,14,Flowers
+Rose(Tata),320,14,Flowers
+Swanflower,533,14,Flowers
+Sweet Sultan,395,14,Flowers
+Tube Flower,192,14,Flowers
+Tube Rose(Double),330,14,Flowers
+Tube Rose(Loose),337,14,Flowers
+Tube Rose(Single),324,14,Flowers
+Tulip,392,14,Flowers
+balsam,411,14,Flowers
+cineraria,396,14,Flowers
+dianthus,405,14,Flowers
+golden rod,404,14,Flowers
+gypsophila,398,14,Flowers
+hydrangea,402,14,Flowers
+kakatan,430,14,Flowers
+salvia,397,14,Flowers
+sevanti,393,14,Flowers
+sweet william,406,14,Flowers
+Absinthe,380,12,Forest Products
+Ambada Seed,112,12,Forest Products
+Antawala,169,12,Forest Products
+Bamboo,164,12,Forest Products
+Bay leaf(Tejpatta),271,12,Forest Products
+Behada,437,12,Forest Products
+Bhui Amlaya,377,12,Forest Products
+Brahmi,378,12,Forest Products
+Broomstick(Flower Broom),270,12,Forest Products
+Cane,165,12,Forest Products
+Catechu(Black Cutch/ Khair/Katha),552,12,Forest Products
+Chironji,438,12,Forest Products
+Engineered Wood/Processed Wood,563,12,Forest Products
+Firewood,166,12,Forest Products
+Flower Broom,312,12,Forest Products
+Giloy,381,12,Forest Products
+Gond,440,12,Forest Products
+Gudmar,382,12,Forest Products
+Guggal,383,12,Forest Products
+Harrah,441,12,Forest Products
+Hippe Seed,108,12,Forest Products
+Imarti Wood(Good Quality),555,12,Forest Products
+Jute Seed,170,12,Forest Products
+Kalihari,385,12,Forest Products
+Kalmegh,386,12,Forest Products
+Kooth,388,12,Forest Products
+Mahua Seed(Hippe seed),318,12,Forest Products
+Neem Seed,109,12,Forest Products
+Popular Wood,559,12,Forest Products
+Pundi Seed,110,12,Forest Products
+Rambans(Agave /Century plant),560,12,Forest Products
+Ratanjot,389,12,Forest Products
+Resinwood,272,12,Forest Products
+Salix-Pursi(Willow),522,12,Forest Products
+Sandalwood,379,12,Forest Products
+Soapnut(Antawala/Retha),167,12,Forest Products
+Tamarind Fruit,215,12,Forest Products
+Tamarind Seed,168,12,Forest Products
+Torchwood,273,12,Forest Products
+Wax,451,12,Forest Products
+Wood,163,12,Forest Products
+Wood Veneer,565,12,Forest Products
+Wooden Stick / Wooden Pole,564,12,Forest Products
+gulli,390,12,Forest Products
+kokum,387,12,Forest Products
+spikenard,384,12,Forest Products
+Ambrette Seed/Muskmallow,572,5,Fruits
+Amla(Nelli Kai),303,5,Fruits
+Apple,17,5,Fruits
+Apricot(Jardalu/Khumani),276,5,Fruits
+Avocado,458,5,Fruits
+Bael,347,5,Fruits
+Banana,19,5,Fruits
+Ber(Zizyphus/Borehannu),304,5,Fruits
+Bilimbi,462,5,Fruits
+Black Currant,463,5,Fruits
+Blueberry,464,5,Fruits
+Borehannu,159,5,Fruits
+Bread Fruit,426,5,Fruits
+Carissa(Karvand),466,5,Fruits
+Chakotha,158,5,Fruits
+Cherry,278,5,Fruits
+Chikoos(Sapota),58,5,Fruits
+Custard Apple(Sharifa),300,5,Fruits
+Dragon fruit,424,5,Fruits
+Garcinia,477,5,Fruits
+Goose berry(Nellikkai),423,5,Fruits
+Grapes,22,5,Fruits
+Grey Fruit,484,5,Fruits
+Guava,156,5,Fruits
+Hog Plum,486,5,Fruits
+Indian Sherbet Berry(Phalsa),487,5,Fruits
+Jack Fruit(Ripe),153,5,Fruits
+Jamun(Narale Hannu),155,5,Fruits
+Karbuja(Musk Melon),157,5,Fruits
+Khirni,443,5,Fruits
+Kinnow,284,5,Fruits
+Kiwi Fruit,492,5,Fruits
+Lime,151,5,Fruits
+Litchi,299,5,Fruits
+Lukad,285,5,Fruits
+Mango,20,5,Fruits
+Mangosteen,499,5,Fruits
+Marasebu,152,5,Fruits
+Mousambi(Sweet Lime),64,5,Fruits
+Mulberry,502,5,Fruits
+Nearle Hannu,181,5,Fruits
+Nelli Kai,182,5,Fruits
+Orange,18,5,Fruits
+Papaya,59,5,Fruits
+Passion Fruit,504,5,Fruits
+Peach,281,5,Fruits
+Pear(Marasebu),280,5,Fruits
+Persimon(Japani Fal),277,5,Fruits
+Pineapple,21,5,Fruits
+Plum,279,5,Fruits
+Pomegranate,160,5,Fruits
+Pomelo,615,5,Fruits
+Quince(Nakh),513,5,Fruits
+Rambutan,514,5,Fruits
+Ramphal,447,5,Fruits
+Seetapal,162,5,Fruits
+Siddota,154,5,Fruits
+Sohphi,609,5,Fruits
+Sohsang,608,5,Fruits
+Soursop,527,5,Fruits
+Star Fruit(Kamraikh),528,5,Fruits
+Strawberry,529,5,Fruits
+Tender Coconut,161,5,Fruits
+Water Apple,425,5,Fruits
+Water Melon,60,5,Fruits
+Wild Melon,544,5,Fruits
+Wild lemon,427,5,Fruits
+Wood Apple,428,5,Fruits
+Bull,173,13,"Live Stock,Poultry,Fisheries"
+Calf,174,13,"Live Stock,Poultry,Fisheries"
+Cock,315,13,"Live Stock,Poultry,Fisheries"
+Cow,171,13,"Live Stock,Poultry,Fisheries"
+Crab,471,13,"Live Stock,Poultry,Fisheries"
+Dry Fish,473,13,"Live Stock,Poultry,Fisheries"
+Duck,317,13,"Live Stock,Poultry,Fisheries"
+Egg,314,13,"Live Stock,Poultry,Fisheries"
+Fish,313,13,"Live Stock,Poultry,Fisheries"
+Goat,178,13,"Live Stock,Poultry,Fisheries"
+He Buffalo,175,13,"Live Stock,Poultry,Fisheries"
+Hen,316,13,"Live Stock,Poultry,Fisheries"
+Ox,172,13,"Live Stock,Poultry,Fisheries"
+Pigs,179,13,"Live Stock,Poultry,Fisheries"
+Prawn,510,13,"Live Stock,Poultry,Fisheries"
+Ram,235,13,"Live Stock,Poultry,Fisheries"
+She Buffalo,176,13,"Live Stock,Poultry,Fisheries"
+She Goat,236,13,"Live Stock,Poultry,Fisheries"
+Sheep,177,13,"Live Stock,Poultry,Fisheries"
+Shrimp,524,13,"Live Stock,Poultry,Fisheries"
+Silk Cocoon,525,13,"Live Stock,Poultry,Fisheries"
+Adulsa,571,16,Medicinal and Aromatic Plants
+Akarkara,584,16,Medicinal and Aromatic Plants
+Aloe Vera Leaf,591,16,Medicinal and Aromatic Plants
+Amaltas,573,16,Medicinal and Aromatic Plants
+Amarbel,597,16,Medicinal and Aromatic Plants
+Aretha,576,16,Medicinal and Aromatic Plants
+Baboolphali,590,16,Medicinal and Aromatic Plants
+Bhringraj,587,16,Medicinal and Aromatic Plants
+Bichchu Phal,599,16,Medicinal and Aromatic Plants
+Chena,603,16,Medicinal and Aromatic Plants
+Chiaseeds,583,16,Medicinal and Aromatic Plants
+Gangri,589,16,Medicinal and Aromatic Plants
+Gataran,595,16,Medicinal and Aromatic Plants
+Gokhru,592,16,Medicinal and Aromatic Plants
+Harsingar Leaf,604,16,Medicinal and Aromatic Plants
+Heena,570,16,Medicinal and Aromatic Plants
+Hingot,585,16,Medicinal and Aromatic Plants
+Indrayan Fruit,602,16,Medicinal and Aromatic Plants
+Jamun,606,16,Medicinal and Aromatic Plants
+Kantakari,586,16,Medicinal and Aromatic Plants
+Kaunch,575,16,Medicinal and Aromatic Plants
+Lata Kasturi,600,16,Medicinal and Aromatic Plants
+Nagarmotha,593,16,Medicinal and Aromatic Plants
+Nilgiri,601,16,Medicinal and Aromatic Plants
+Nirguni,594,16,Medicinal and Aromatic Plants
+Sahjan Leaf,598,16,Medicinal and Aromatic Plants
+Sarphoka,596,16,Medicinal and Aromatic Plants
+Shankhpushpi,574,16,Medicinal and Aromatic Plants
+Tesu Flower,588,16,Medicinal and Aromatic Plants
+Castor Seed,106,3,Oil Seeds
+Coconut Seed,96,3,Oil Seeds
+Copra,111,3,Oil Seeds
+Cotton Seed,84,3,Oil Seeds
+Ground Nut Seed,222,3,Oil Seeds
+Groundnut,10,3,Oil Seeds
+Groundnut(Split),265,3,Oil Seeds
+Gurellu,232,3,Oil Seeds
+Honge seed,107,3,Oil Seeds
+Kuchur - Kusum Seed,493,3,Oil Seeds
+Laha,444,3,Oil Seeds
+Linseed,56,3,Oil Seeds
+Mustard,12,3,Oil Seeds
+Niger Seed(Ramtil),83,3,Oil Seeds
+Safflower,48,3,Oil Seeds
+Sal Seeds,521,3,Oil Seeds
+"Sesamum(Sesame,Gingelly,Til)",11,3,Oil Seeds
+Soha,449,3,Oil Seeds
+Soyabean,13,3,Oil Seeds
+Sunflower/Sunflower Seed,14,3,Oil Seeds
+Suva(Dill Seed),211,3,Oil Seeds
+Taramira,63,3,Oil Seeds
+Toria,55,3,Oil Seeds
+Butter,226,15,Oils and Fats
+Castor Oil,224,15,Oils and Fats
+Coconut Oil,220,15,Oils and Fats
+Dalda,227,15,Oils and Fats
+Ghee,206,15,Oils and Fats
+Gingelly Oil,229,15,Oils and Fats
+Ground Nut Oil,221,15,Oils and Fats
+Mustard Oil,274,15,Oils and Fats
+Ajwain Husk,454,10,Others
+Bran,242,10,Others
+Bunch Beans,183,10,Others
+Camel Hair,302,10,Others
+Cashew Kernnel,196,10,Others
+Coco Broom,581,10,Others
+Coconut Coir,469,10,Others
+Dhaincha,57,10,Others
+Dhaincha(Seed),554,10,Others
+Dry Fodder,293,10,Others
+Egypian Clover(Barseem),308,10,Others
+Fig(Anjura/Anjeer),180,10,Others
+Flax seeds,439,10,Others
+Goat Hair,301,10,Others
+Gramflour,245,10,Others
+Green Fodder,294,10,Others
+Gur(Jaggery),61,10,Others
+Haralekai,208,10,Others
+Hilsa,485,10,Others
+Honey,194,10,Others
+Javi,207,10,Others
+Khandsari(Desi Khand),567,10,Others
+Kharif Mash,50,10,Others
+Khoya,319,10,Others
+Kuchur,200,10,Others
+Ma.Inji,433,10,Others
+Mahedi,340,10,Others
+Maida Atta,241,10,Others
+Maragensu,184,10,Others
+Mash,49,10,Others
+Millets,195,10,Others
+Nargasi,202,10,Others
+Polherb,197,10,Others
+Processed Products(Non-Notified),580,10,Others
+Pundi,210,10,Others
+Rab/Liquid Jaggery/Molasses,551,10,Others
+Rajgir,205,10,Others
+Raw Biomass(Agro Residue),515,10,Others
+Raya,54,10,Others
+Riccbcan,51,10,Others
+Rubber,95,10,Others
+Sabu Dan,243,10,Others
+Sarasum,204,10,Others
+Seegu,209,10,Others
+Sehuwan (Seed),561,10,Others
+Skin And Hide,185,10,Others
+Sompu,203,10,Others
+Sugar,44,10,Others
+Sugarcane,122,10,Others
+Suram,199,10,Others
+Tulasi,432,10,Others
+Water Plant(Kaseru),540,10,Others
+Wheat Atta,240,10,Others
+Wool,296,10,Others
+Yam,201,10,Others
+Alasande Gram,234,2,Pulses
+Avare Dal,223,2,Pulses
+Beans,80,2,Pulses
+Bengal Gram Dal(Chana Dal),217,2,Pulses
+Bengal Gram(Gram)(Whole),6,2,Pulses
+Big Gram,97,2,Pulses
+Black Gram Dal(Urd Dal),218,2,Pulses
+Black Gram(Urd Beans)(Whole),8,2,Pulses
+Bullar,237,2,Pulses
+Chennangi Dal,246,2,Pulses
+Chennangi(Whole),198,2,Pulses
+Cowpea(Lobia/Karamani),78,2,Pulses
+Dal Mix,578,2,Pulses
+Field Gram,475,2,Pulses
+Green Gram Dal(Moong Dal),219,2,Pulses
+Green Gram(Moong)(Whole),9,2,Pulses
+Green Peas,46,2,Pulses
+Guar Seed(Cluster Beans Seed),342,2,Pulses
+Kabuli Chana(Chickpeas-White),309,2,Pulses
+Karamani,99,2,Pulses
+Kidney Beans(Rajma),491,2,Pulses
+Kulthi(Horse Gram),98,2,Pulses
+Lak(Teora),81,2,Pulses
+Lentil(Masur)(Whole),52,2,Pulses
+Masur Dal,213,2,Pulses
+Mataki,79,2,Pulses
+Moath Dal,452,2,Pulses
+Other Pulses,82,2,Pulses
+Peas(Dry),295,2,Pulses
+Red gram split/Arhar dal/Tur dal,214,2,Pulses
+Red gram/Arhar/Tur(whole),45,2,Pulses
+Rice Bean,518,2,Pulses
+Tevada,539,2,Pulses
+Thinai(Italian Millet),100,2,Pulses
+White Peas,341,2,Pulses
+Wild Bean / Pod,541,2,Pulses
+buttery,345,2,Pulses
+Ajwan,115,7,Spices
+Asgand,434,7,Spices
+Betelnuts,37,7,Spices
+Black pepper,34,7,Spices
+Cardamom,36,7,Spices
+Chili Red,26,7,Spices
+Cinamon(Dalchini),267,7,Spices
+Cloves,89,7,Spices
+Coca,266,7,Spices
+Coconut,116,7,Spices
+Corriander seed,92,7,Spices
+Cummin Seed(Jeera),38,7,Spices
+Dry Chillies,113,7,Spices
+Ginger Seed,481,7,Spices
+Ginger(Dry),27,7,Spices
+Kacholam,268,7,Spices
+Large Cardamom,494,7,Spices
+Mace,91,7,Spices
+Methi Seeds,43,7,Spices
+Muskmelon Seeds,445,7,Spices
+Nutmeg,90,7,Spices
+Pepper garbled,93,7,Spices
+Pepper ungarbled,94,7,Spices
+Rayee,448,7,Spices
+Saffron,286,7,Spices
+Soanf,114,7,Spices
+Tamarind,613,7,Spices
+Turmeric,35,7,Spices
+Turmeric Powder,610,7,Spices
+dried mango,352,7,Spices
+mango powder,351,7,Spices
+nigella,353,7,Spices
+poppy seeds,350,7,Spices
+Aloe Vera,455,6,Vegetables
+Alsandikai,138,6,Vegetables
+Amaranthus,72,6,Vegetables
+Ambat Chuka,456,6,Vegetables
+Amranthas Red,348,6,Vegetables
+Arrowroot,457,6,Vegetables
+Ashgourd,69,6,Vegetables
+Baby Corn,459,6,Vegetables
+Bajji chilli,420,6,Vegetables
+Balekai,228,6,Vegetables
+Bamboo Shoot,460,6,Vegetables
+Banana - Green,76,6,Vegetables
+Banana Leaf,414,6,Vegetables
+Banana flower,412,6,Vegetables
+Banana stem,413,6,Vegetables
+Beetroot,129,6,Vegetables
+Bhindi(Ladies Finger),71,6,Vegetables
+Binoula,47,6,Vegetables
+Bitter gourd,67,6,Vegetables
+Bottle gourd,68,6,Vegetables
+Brinjal,32,6,Vegetables
+Brocoli,416,6,Vegetables
+Cabbage,126,6,Vegetables
+Capsicum,136,6,Vegetables
+Carrot,125,6,Vegetables
+Cauliflower,31,6,Vegetables
+Chapparad Avare,141,6,Vegetables
+Chhappan Kaddu,468,6,Vegetables
+Chilly Capsicum,74,6,Vegetables
+Chow Chow,139,6,Vegetables
+Cluster beans,66,6,Vegetables
+Colacasia,269,6,Vegetables
+Coriander(Leaves),39,6,Vegetables
+Cowpea(Veg),75,6,Vegetables
+Cucumbar(Kheera),131,6,Vegetables
+Curry Leaf,415,6,Vegetables
+Double Beans,421,6,Vegetables
+Drumstick,140,6,Vegetables
+Duster Beans,135,6,Vegetables
+Elephant Yam(Suran)/Amorphophallus,247,6,Vegetables
+Field Bean(Anumulu),474,6,Vegetables
+Field Pea,53,6,Vegetables
+French Beans(Frasbean),249,6,Vegetables
+Galgal(Lemon),298,6,Vegetables
+Garlic,25,6,Vegetables
+Gherkin,479,6,Vegetables
+Gholbhaji,568,6,Vegetables
+Ghost Pepper(King Chilli),480,6,Vegetables
+Ginger(Green),87,6,Vegetables
+Goosefoot,482,6,Vegetables
+Gram Raw(Chholia),306,6,Vegetables
+Green Avare(W),137,6,Vegetables
+Green Chilli,73,6,Vegetables
+Groundnut pods(raw),263,6,Vegetables
+Guar,62,6,Vegetables
+Indian Beans(Seam),250,6,Vegetables
+Indian Colza(Sarson),292,6,Vegetables
+Jackfruit Seed,489,6,Vegetables
+Jackfruit(Green/Raw/Unripe),556,6,Vegetables
+Jamamkhan,147,6,Vegetables
+Knool Khol,149,6,Vegetables
+Ladies Finger,127,6,Vegetables
+Leafy Vegetable,143,6,Vegetables
+Leek,495,6,Vegetables
+Lemon,261,6,Vegetables
+Lesser Yam,497,6,Vegetables
+Letuce,607,6,Vegetables
+Little gourd(Kundru),253,6,Vegetables
+Long Melon(Kakri),255,6,Vegetables
+Lotus Sticks,287,6,Vegetables
+Mango(Raw-Ripe),144,6,Vegetables
+Meal Maker (Soya Chunks),500,6,Vegetables
+Mentha(Mint),558,6,Vegetables
+Methi(Leaves),42,6,Vegetables
+Mint(Pudina),307,6,Vegetables
+Mushroom,288,6,Vegetables
+Onion,23,6,Vegetables
+Onion Green,305,6,Vegetables
+Other green and fresh vegetables,349,6,Vegetables
+Papaya(Raw),264,6,Vegetables
+Pea Pod/Pea Cod/हरी मटर,259,6,Vegetables
+Peas Wet,146,6,Vegetables
+Pegeon Pea(Arhar Fali),252,6,Vegetables
+Perandai,418,6,Vegetables
+Phuee(Leafy Veg),505,6,Vegetables
+Pointed gourd(Parval),254,6,Vegetables
+Pokcha Leafy Veg,509,6,Vegetables
+Potato,24,6,Vegetables
+Pumpkin,70,6,Vegetables
+Purslane,512,6,Vegetables
+Raddish,133,6,Vegetables
+Rat Tail Radish(Mogari),258,6,Vegetables
+Red Cabbage,422,6,Vegetables
+Red Gourd,516,6,Vegetables
+Ribbed Celery,517,6,Vegetables
+Ridge Gourd(Permal/Hybrid Gourd),519,6,Vegetables
+Ridgeguard(Tori),132,6,Vegetables
+Round Chilli,520,6,Vegetables
+Round gourd,257,6,Vegetables
+Salad,579,6,Vegetables
+Season Leaves,230,6,Vegetables
+Seemebadnekai,148,6,Vegetables
+Sem,523,6,Vegetables
+Siru Kizhagu,419,6,Vegetables
+Snakeguard,128,6,Vegetables
+Snow Mountain Garlic,526,6,Vegetables
+Spinach,290,6,Vegetables
+"Spiny Gourd / Kartali(Kantola)
+",256,6,Vegetables
+Sponge gourd,262,6,Vegetables
+Squash(Chappal Kadoo),282,6,Vegetables
+Sugar Snap Peas,530,6,Vegetables
+Sundaikai,417,6,Vegetables
+Surat Beans(Papadi),251,6,Vegetables
+Suvarna Gadde,150,6,Vegetables
+Swan Phali(Flat Bean),531,6,Vegetables
+Sweet Potato,124,6,Vegetables
+Sweet Pumpkin,145,6,Vegetables
+Sweet Saag,535,6,Vegetables
+Tapioca,85,6,Vegetables
+Taro (Arvi) Leaves,537,6,Vegetables
+Taro (Arvi) Stem,538,6,Vegetables
+Thogrikai,142,6,Vegetables
+Thondekai,134,6,Vegetables
+Tinda,297,6,Vegetables
+Tomato,65,6,Vegetables
+Turmeric(raw),260,6,Vegetables
+Turnip,289,6,Vegetables
+White Pumpkin,130,6,Vegetables
+Wild Cucumber,542,6,Vegetables
+Wild Garlic / Shoots,543,6,Vegetables
+Wild Spinach,545,6,Vegetables
+Yam Bean / Mexican Turnip(Bankla),546,6,Vegetables
+Yam(Ratalu),248,6,Vegetables

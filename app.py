@@ -126,6 +126,8 @@ st.session_state["bundle"] = {
 
 pg = st.navigation([
     st.Page("pages/overview.py", title="Overview", icon="📊", default=True),
+    st.Page("pages/vegetables.py", title="Vegetables", icon="🥬"),
+    st.Page("pages/fruits.py", title="Fruits", icon="🍎"),
     st.Page("pages/commodity_intelligence.py", title="Commodity Intelligence", icon="🥕"),
     st.Page("pages/surplus_risk.py", title="Surplus & Wastage Risk", icon="⚠️"),
     st.Page("pages/price_forecasting.py", title="Price Forecasting", icon="📈"),
