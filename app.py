@@ -19,6 +19,13 @@ st.markdown("""<style>
 /* the hover toolbar carries the per-chart zoom controls; keep it subtle */
 .modebar{opacity:.6}
 .modebar:hover{opacity:1}
+/* make the sidebar resize handle and scrollbar visible so it is obvious you can drag/scroll */
+[data-testid="stSidebarResizeHandle"]{background:#2e7d32 !important;opacity:.35;transition:opacity .15s !important}
+[data-testid="stSidebarResizeHandle"]:hover,[data-testid="stSidebarResizeHandle"]:active{opacity:1 !important}
+[data-testid="stSidebarContent"]{scrollbar-width:thin;scrollbar-color:#2e7d32 #e8f5e9}
+[data-testid="stSidebarContent"]::-webkit-scrollbar{width:10px}
+[data-testid="stSidebarContent"]::-webkit-scrollbar-track{background:#e8f5e9}
+[data-testid="stSidebarContent"]::-webkit-scrollbar-thumb{background:#2e7d32;border-radius:8px}
 div[data-testid="stSidebarNav"] li a span{font-size:0.95rem}
 /* responsive: never squeeze side-by-side blocks - wrap instead */
 @media (max-width: 1100px){

@@ -26,7 +26,8 @@ def _iso(s: pd.Series) -> pd.Series:
 
 def build_database(prices: pd.DataFrame, rain: pd.DataFrame) -> sqlite3.Connection:
     """Load cleaned prices/rainfall into an in-memory star schema and create the views."""
-    conn = sqlite3.connect(":memory:")
+    # Streamlit reruns scripts on different threads, so the cached connection must allow that.
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.executescript(read_sql_file("01_schema.sql"))
 
     price_dates = _iso(prices["date"]).dropna() if not prices.empty else pd.Series(dtype=str)
