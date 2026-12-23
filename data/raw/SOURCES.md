@@ -2,7 +2,7 @@
 
 | File | Real or generated? | Source | Coverage | Downloaded |
 |---|---|---|---|---|
-| `agmarknet_datagov_karnataka_prices.csv` | **Real** | data.gov.in AGMARKNET, resource `35985678-0d79-46b4-9ed6-6f13308a1d24` (Government Open Data Licence - India) | 590,061 records downloaded, 226,480 kept after the 2020 filter; 2020-01-01 to 2026-12-22; 146 markets; Tomato, Onion, Potato, Cabbage, Carrot, Beans, Green Chilli; **prices only, no arrivals** | 23 Dec 2026 |
+| `agmarknet_datagov_karnataka_prices.csv.gz` | **Real** | data.gov.in AGMARKNET, resource `35985678-0d79-46b4-9ed6-6f13308a1d24` (Government Open Data Licence - India) | 1,660,941 records downloaded, 693,727 kept after the 2020 filter; 2020-01-01 to 2026-12-22; 210 markets; all AGMARKNET **Fruits & Vegetables** groups (65 commodities traded in Karnataka); **prices only, no arrivals**. Committed gzipped (5.1 MB); the uncompressed CSV is gitignored | 23 Dec 2026 |
 | `rainfall_karnataka_openmeteo.csv` | **Real** | Open-Meteo historical archive (ERA5 reanalysis, CC BY 4.0) via `python -m scripts.fetch_rainfall` | Daily rainfall, 31 Karnataka district HQs, 2022-01-01 to 2026-11-15 | 22 Nov 2026 |
 
 ## Notes

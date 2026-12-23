@@ -10,3 +10,5 @@ models/*.pkl
 data/sample/SYNTHETIC_agmarknet_karnataka_2015_2026_full.csv
 data/processed/*.db
 data/processed/partial/
+# the big market file is committed gzipped; never commit the uncompressed copy
+data/raw/agmarknet_datagov_karnataka_prices.csv

@@ -98,8 +98,8 @@ def fetch_datagov_prices(api_key: str | None = None, state: str = "Karnataka",
 
 
 def has_raw_prices() -> bool:
-    return any(f.suffix.lower() in (".csv", ".xls", ".xlsx") and "rain" not in f.name.lower()
-               for f in DATA_RAW.iterdir())
+    return any((f.suffix.lower() in (".csv", ".xls", ".xlsx") or f.name.lower().endswith(".csv.gz"))
+               and "rain" not in f.name.lower() for f in DATA_RAW.iterdir())
 
 
 def save_snapshot(df: pd.DataFrame) -> str:
@@ -109,9 +109,14 @@ def save_snapshot(df: pd.DataFrame) -> str:
 
 
 def load_raw_folder() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Load every real CSV placed in data/raw (prices: *price*/*agmark*/*snapshot*, rain: *rain*)."""
+    """Load every real CSV placed in data/raw (prices: *price*/*agmark*/*snapshot*, rain: *rain*).
+
+    Plain .csv, gzipped .csv.gz, .xls and .xlsx are accepted.
+    """
     prices, rain = [], []
-    for p in sorted(f for f in DATA_RAW.iterdir() if f.suffix.lower() in (".csv", ".xls", ".xlsx")):
+    files = sorted(f for f in DATA_RAW.iterdir()
+                   if f.suffix.lower() in (".csv", ".xls", ".xlsx") or f.name.lower().endswith(".csv.gz"))
+    for p in files:
         name = p.name.lower()
         if "rain" in name:
             rain.append(read_rain_csv(p, f"IMD:{p.name}"))

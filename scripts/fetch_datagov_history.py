@@ -20,6 +20,7 @@ the app merges files on date x market x commodity.
 import argparse
 import os
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -27,6 +28,10 @@ import pandas as pd
 import requests
 
 from src.config import DATA_PROCESSED  # importing config also loads .env
+
+# Windows consoles default to cp1252 and crash on some commodity names.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 URL = "https://api.data.gov.in/resource/35985678-0d79-46b4-9ed6-6f13308a1d24"
 DEFAULT_COMMODITIES = ["Tomato", "Onion", "Potato", "Cabbage", "Carrot", "Beans", "Green Chilli"]
@@ -94,7 +99,8 @@ def main():
     ap.add_argument("--pause", type=float, default=0.5)
     ap.add_argument("--max-pages", type=int, default=None, help="for quick tests")
     ap.add_argument("--force", action="store_true", help="refetch commodities that already have a partial file")
-    ap.add_argument("--out", default="data/raw/agmarknet_datagov_karnataka_prices.csv")
+    ap.add_argument("--out", default="data/raw/agmarknet_datagov_karnataka_prices.csv.gz",
+                    help="output file; a .gz suffix is written gzipped (recommended - the full produce history is large)")
     a = ap.parse_args()
     if not a.key:
         raise SystemExit("Pass --key or set DATA_GOV_IN_API_KEY (free from data.gov.in).")

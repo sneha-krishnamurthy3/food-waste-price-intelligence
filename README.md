@@ -38,7 +38,7 @@ Perishable vegetables (tomato, onion, potato…) regularly go through gluts: arr
 | DES – https://desagri.gov.in | Production statistics | Reports | Govt. publication |
 
 ### Included real data (downloaded 23 Dec 2026)
-- `data/raw/agmarknet_datagov_karnataka_prices.csv` - **100,802 Karnataka mandi price rows** (2020-01-01 → 2026-12-22, 141 markets, Tomato/Onion/Potato) from data.gov.in resource `35985678-…` (GODL). This resource has **prices only, no arrivals**.
+- `data/raw/agmarknet_datagov_karnataka_prices.csv.gz` - **693,727 Karnataka mandi price rows** (2020-01-01 → 2026-12-22, 210 markets, 65 fruit & vegetable commodities) from data.gov.in resource `35985678-…` (GODL), committed gzipped (5.1 MB). This resource has **prices only, no arrivals**.
 - `data/raw/rainfall_karnataka_openmeteo.csv` - real daily rainfall for 31 district HQs (Open-Meteo ERA5, CC BY 4.0).
 
 ### Refreshing the real data
@@ -127,7 +127,7 @@ Overview · Vegetables · Fruits · Commodity Intelligence · Surplus & Wastage 
 ![SQL Explorer](reports/screenshots/sql_explorer.jpeg)
 
 ## 9. Results
-The app runs on the included real AGMARKNET/Open-Meteo data (226,480 price rows for 7 vegetables, 146 markets, 2020-2026). The synthetic sample remains only for tests and for a fresh clone without data: on it the pipeline behaves as designed (e.g. Gradient Boosting beat both baselines on several series; High-risk days were followed by continued above-normal arrivals), but **those are pipeline checks, not findings about Karnataka markets**.
+The app runs on the included real AGMARKNET/Open-Meteo data (693,727 price rows for 65 fruits & vegetables, 210 markets, 2020-2026). The synthetic sample remains only for tests and for a fresh clone without data: on it the pipeline behaves as designed (e.g. Gradient Boosting beat both baselines on several series; High-risk days were followed by continued above-normal arrivals), but **those are pipeline checks, not findings about Karnataka markets**.
 
 ## 10. Limitations & assumptions
 - Risk score is a proxy; no verified food-waste data is used.
