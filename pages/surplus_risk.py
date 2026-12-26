@@ -15,9 +15,10 @@ if comp.empty:
     st.warning("Not enough data to compute risk.")
     st.stop()
 if b["prices"]["arrivals_tonnes"].notna().mean() < 0.5:
-    st.warning("Arrival quantities are missing for most rows (the data.gov.in price feed has none). The arrival-anomaly "
-               "component is skipped and weights are re-normalised. Add an AGMARKNET 'Price and Arrivals' export to "
-               "data/raw/ to enable it.")
+    st.warning("Arrival quantities are missing for most rows in this selection, so the arrival-anomaly component is "
+               "skipped and weights are re-normalised. Daily arrivals are merged from the CEDA AGMARKNET mirror "
+               "(district totals, available up to 30 Oct 2025 and for the districts it covers); later dates and the "
+               "data.gov.in live snapshot carry prices only. The arrival component is enabled wherever arrivals exist.")
 latest = latest_risk(comp)
 rank = commodity_ranking(latest)
 st.subheader("Commodity ranking")

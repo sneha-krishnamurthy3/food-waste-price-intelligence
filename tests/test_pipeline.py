@@ -124,3 +124,24 @@ def test_fetch_datagov_prices_parses_records(monkeypatch):
     df = dc.fetch_datagov_prices(api_key="test")
     assert len(df) == 1 and df.iloc[0]["commodity"] == "Tomato"
     assert list(df.columns) == dc.PRICE_COLS
+
+
+def test_attach_arrivals_splits_district_total_across_markets():
+    prices = pd.DataFrame({
+        "date": ["2024-01-05", "2024-01-05", "2024-01-05"], "state": ["Karnataka"] * 3,
+        "district": ["Kolar", "Kolar", "Mysuru"], "market": ["Kolar APMC", "Mulbagal APMC", "Mysuru APMC"],
+        "commodity": ["Tomato"] * 3, "variety": ["Tomato"] * 3, "min_price": [1, 1, 1], "max_price": [2, 2, 2],
+        "modal_price": [1, 1, 1], "arrivals_tonnes": np.nan, "source": ["x"] * 3,
+    })
+    arrivals = pd.DataFrame({"date": ["2024-01-05", "2024-01-05"], "district": ["Kolar", "Mysuru"],
+                             "commodity": ["Tomato", "Tomato"], "arrivals_tonnes": [100.0, 30.0]})
+    out = dc.attach_arrivals(prices, arrivals)
+    assert out["arrivals_tonnes"].tolist() == [50.0, 50.0, 30.0]
+
+
+def test_read_arrivals_csv(tmp_path):
+    f = tmp_path / "arrivals.csv"
+    pd.DataFrame({"date": ["2024-01-01"], "district": ["Kolar"], "commodity": ["Tomato"],
+                  "arrivals_tonnes": [12.5]}).to_csv(f, index=False)
+    out = dc.read_arrivals_csv(f)
+    assert out.iloc[0]["arrivals_tonnes"] == 12.5 and "source" in out.columns

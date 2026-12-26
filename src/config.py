@@ -73,3 +73,10 @@ DISTRICTS = {
     "Ramanagara": (12.72, 77.28, ["ramanagaram"]), "Yadgir": (16.77, 77.14, []),
 }
 DISTRICT_ALIASES = {a: k for k, (_, _, al) in DISTRICTS.items() for a in al + [k.lower()]}
+# AGMARKNET 2.0 / data.gov.in spellings that do not follow the "alias" pattern above
+DISTRICT_ALIASES.update({
+    "mangalore(dakshin kannad)": "Dakshina Kannada",
+    "karwar(uttar kannad)": "Uttara Kannada",
+    "madikeri(kodagu)": "Kodagu",
+    "kalburgi": "Kalaburagi",
+})

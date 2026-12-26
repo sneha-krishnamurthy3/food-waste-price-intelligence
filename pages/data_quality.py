@@ -19,8 +19,9 @@ st.subheader("Data sources")
 st.markdown("""
 | Source | Use | URL |
 |---|---|---|
-| AGMARKNET | Daily mandi prices & arrivals (manual CSV export) | https://agmarknet.gov.in |
-| data.gov.in | Current daily mandi price API (Open Govt. Data Licence) | https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi |
-| IMD | District rainfall | https://mausam.imd.gov.in / https://www.imdpune.gov.in |
-| e-NAM | Trade data (where accessible) | https://enam.gov.in |
+| AGMARKNET | Daily mandi prices & arrivals (source data) | https://agmarknet.gov.in |
+| data.gov.in | Historical mandi prices, resource `35985678-…` (Open Govt. Data Licence) | https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity |
+| data.gov.in | Live daily snapshot (prices only), resource `9ef84268-…` | https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi |
+| CEDA AGMARKNET mirror | Daily district-level arrivals (tonnes), 2020 – Oct 2025 | https://agmarknet.ceda.ashoka.edu.in |
+| Open-Meteo | District daily rainfall (ERA5, CC BY 4.0) | https://open-meteo.com |
 """)

@@ -68,6 +68,58 @@ def read_rain_csv(file, source_label: str = "IMD_UPLOAD") -> pd.DataFrame:
     return df[["date", "district", "rainfall_mm", "source"]]
 
 
+def read_arrivals_csv(file, source_label: str = "ARRIVALS") -> pd.DataFrame:
+    """Read a district-level arrivals file: date, district, commodity, arrivals_tonnes (tonnes/day)."""
+    df = standardise_columns(_read_table(file))
+    need = {"date", "district", "commodity", "arrivals_tonnes"}
+    if not need <= set(df.columns):
+        raise ValueError(f"Arrivals CSV needs columns: {sorted(need)}. Found: {list(df.columns)}")
+    if "source" not in df.columns:
+        df["source"] = source_label
+    return df[["date", "district", "commodity", "arrivals_tonnes", "source"]]
+
+
+def attach_arrivals(prices: pd.DataFrame, arrivals: pd.DataFrame) -> pd.DataFrame:
+    """Fill ``arrivals_tonnes`` from district-level daily arrivals.
+
+    District arrivals are published as one total for all of a district's markets, so the
+    district total is split evenly across the markets that report prices for that
+    district x commodity. Rows that already carry arrivals are left untouched.
+    """
+    if prices.empty or arrivals.empty:
+        return prices
+    from .config import COMMODITY_ALIASES, DISTRICT_ALIASES
+    from .preprocessing import _std_name, parse_dates
+
+    out = prices.copy()
+    p_date = parse_dates(out["date"])
+    p_dist = _std_name(out["district"].astype(object).fillna("Unknown"), DISTRICT_ALIASES)
+    p_com = _std_name(out["commodity"], COMMODITY_ALIASES)
+    a = arrivals.copy()
+    a["date"] = parse_dates(a["date"])
+    a["district"] = _std_name(a["district"].astype(object).fillna("Unknown"), DISTRICT_ALIASES)
+    a["commodity"] = _std_name(a["commodity"], COMMODITY_ALIASES)
+    a["arrivals_tonnes"] = pd.to_numeric(a["arrivals_tonnes"], errors="coerce")
+
+    n_markets = (pd.DataFrame({"district": p_dist, "commodity": p_com, "market": out["market"].to_numpy()})
+                 .groupby(["district", "commodity"])["market"].nunique().rename("n_markets"))
+    a = a.join(n_markets, on=["district", "commodity"])
+    a = a[a["n_markets"].notna() & (a["n_markets"] > 0)]
+    if a.empty:
+        return out
+    lookup = (a.assign(per_market=a["arrivals_tonnes"] / a["n_markets"])
+               .drop_duplicates(["date", "district", "commodity"], keep="last")
+               .set_index(["date", "district", "commodity"])["per_market"])
+    key = pd.MultiIndex.from_arrays([p_date, p_dist, p_com])
+    fill_values = lookup.reindex(key).to_numpy(dtype=float)
+
+    existing = pd.to_numeric(out["arrivals_tonnes"], errors="coerce").to_numpy(dtype=float, copy=True)
+    fill = np.isnan(existing) & np.isfinite(fill_values)
+    existing[fill] = fill_values[fill]
+    out["arrivals_tonnes"] = existing
+    return out
+
+
 def fetch_datagov_prices(api_key: str | None = None, state: str = "Karnataka",
                          commodity: str | None = None, limit: int = 1000) -> pd.DataFrame:
     """Fetch the *current-day* AGMARKNET mandi price feed from data.gov.in.
@@ -99,7 +151,8 @@ def fetch_datagov_prices(api_key: str | None = None, state: str = "Karnataka",
 
 def has_raw_prices() -> bool:
     return any((f.suffix.lower() in (".csv", ".xls", ".xlsx") or f.name.lower().endswith(".csv.gz"))
-               and "rain" not in f.name.lower() for f in DATA_RAW.iterdir())
+               and "rain" not in f.name.lower() and "arrival" not in f.name.lower()
+               for f in DATA_RAW.iterdir())
 
 
 def save_snapshot(df: pd.DataFrame) -> str:
@@ -109,21 +162,29 @@ def save_snapshot(df: pd.DataFrame) -> str:
 
 
 def load_raw_folder() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Load every real CSV placed in data/raw (prices: *price*/*agmark*/*snapshot*, rain: *rain*).
+    """Load every real data file placed in data/raw.
 
+    *arrival* files are district-level daily arrivals (date, district, commodity, arrivals_tonnes)
+    and are merged into the prices' ``arrivals_tonnes`` column.
+    *rain* files are district rainfall. Everything else is read as a price file.
     Plain .csv, gzipped .csv.gz, .xls and .xlsx are accepted.
     """
-    prices, rain = [], []
+    prices, rain, arrivals = [], [], []
     files = sorted(f for f in DATA_RAW.iterdir()
                    if f.suffix.lower() in (".csv", ".xls", ".xlsx") or f.name.lower().endswith(".csv.gz"))
     for p in files:
         name = p.name.lower()
         if "rain" in name:
             rain.append(read_rain_csv(p, f"IMD:{p.name}"))
+        elif "arrival" in name:
+            arrivals.append(read_arrivals_csv(p))
         else:
             prices.append(read_price_csv(p, f"RAW:{p.name}"))
     cat = lambda xs, cols: pd.concat(xs, ignore_index=True) if xs else pd.DataFrame(columns=cols)
-    return cat(prices, PRICE_COLS), cat(rain, ["date", "district", "rainfall_mm", "source"])
+    price_df = cat(prices, PRICE_COLS)
+    if arrivals and not price_df.empty:
+        price_df = attach_arrivals(price_df, pd.concat(arrivals, ignore_index=True))
+    return price_df, cat(rain, ["date", "district", "rainfall_mm", "source"])
 
 
 # ---------------------------------------------------------------- synthetic sample
