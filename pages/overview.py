@@ -25,11 +25,21 @@ c[3].metric("High-risk pairs", int((latest["risk_category"] == "High").sum()) if
 c[4].metric("Latest data", f"{df['date'].max():%d %b %y}")
 
 l, r = st.columns([3, 2])
-mt = monthly_trend(df)
-l.plotly_chart(style(palette(px.line(mt, x="date", y="modal_price", color="commodity", title="Monthly average modal price (₹/quintal)"))),
-               use_container_width=True)
+with l:
+    n_opt = st.selectbox("Commodities in the price chart", ["Top 8", "Top 15", "All"], index=0,
+                         help="With many commodities a single chart gets unreadable; the default shows the "
+                              "8 commodities with the most price records under the current filters.")
+    n_top = None if n_opt == "All" else int(n_opt.split()[1])
+    keep = df["commodity"].value_counts().head(n_top).index if n_top else df["commodity"].unique()
+    mt = monthly_trend(df[df["commodity"].isin(keep)])
+    l.plotly_chart(style(palette(px.line(mt, x="date", y="modal_price", color="commodity",
+                                         title="Monthly average modal price (₹/quintal)"))),
+                   use_container_width=True)
 if rank is not None:
-    r.plotly_chart(risk_bar(rank, "commodity", title="Commodity surplus-risk proxy (latest)"), use_container_width=True)
+    shown = rank.head(12)
+    r.plotly_chart(risk_bar(shown, "commodity",
+                            title=f"Top {len(shown)} by surplus-risk proxy (latest)"),
+                   use_container_width=True)
 st.subheader("Key market insights")
 ins = generate(df, latest, rank) if latest is not None else []
 for i in ins[:5]:
