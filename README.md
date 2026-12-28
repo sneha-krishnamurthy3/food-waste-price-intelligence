@@ -128,7 +128,7 @@ The full data set (~880k cleaned price rows, ~2.9M daily risk-component rows) is
 First run on a fresh clone (no cache yet): about a minute to build the cache; afterwards pages load in roughly 3–10 s.
 
 ### Tests
-`pytest -q` runs 24 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the arrivals-file loader + district-arrivals merge, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and render tests of the 4 top-level pages (Overview, Vegetables, Fruits, Cereals & Others — rendering a page runs all of its tabs).
+`pytest -q` runs 25 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the arrivals-file loader + district-arrivals merge, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and render tests of the 4 top-level pages (Overview, Vegetables, Fruits, Cereals & Others — rendering a page runs all of its tabs).
 
 ## 7. Dashboard pages
 Navigation sits in the top bar with **four sections** — **Overview**, **Vegetables**, **Fruits** and **Cereals & Others**:
