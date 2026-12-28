@@ -1,16 +1,27 @@
-"""Fruit/vegetable grouping and the shared produce dashboard page.
+"""Commodity sections (Vegetables, Fruits, Cereals & Others) and their shared page.
 
-The commodity -> group catalogue comes from AGMARKNET's own commodity list
-(data/commodity_groups.csv), so "Fruits" and "Vegetables" follow the official
-classification instead of a hand-written list.
+Sections follow AGMARKNET's official commodity groups (data/commodity_groups.csv) with a
+small override for names the official list classifies oddly (Beans is a vegetable here
+even though AGMARKNET lists it under Pulses) and a case-insensitive match so catalogue
+names like "Bitter gourd" and data names like "Bitter Gourd" agree.
 """
 from __future__ import annotations
+
+import re
+from functools import lru_cache
 
 import pandas as pd
 
 from .config import ROOT
 
 GROUPS_PATH = ROOT / "data" / "commodity_groups.csv"
+SECTIONS = ["Vegetables", "Fruits", "Cereals & Others"]
+
+# AGMARKNET lists "Beans" under Pulses, but in this dashboard it belongs with vegetables.
+GROUP_OVERRIDES = {"Beans": "Vegetables"}
+
+GROUP_TABS = ["🥕 Commodity Intelligence", "⚠️ Surplus & Wastage Risk", "📈 Price Forecasting",
+              "🌧️ Weather & Seasonality", "🏪 Market Comparison", "💡 Insights & Recommendations"]
 
 
 def load_groups() -> pd.DataFrame:
@@ -19,21 +30,45 @@ def load_groups() -> pd.DataFrame:
     return pd.read_csv(GROUPS_PATH)
 
 
-def commodities_in(group: str) -> list[str]:
+def _norm(name: str) -> str:
+    return re.sub(r"\s+", " ", str(name)).strip().lower()
+
+
+@lru_cache(maxsize=1)
+def _group_map() -> dict[str, str]:
     g = load_groups()
-    return sorted(g.loc[g["group_name"] == group, "commodity"].dropna().unique())
+    return {_norm(n): grp for n, grp in zip(g["commodity"], g["group_name"])}
 
 
-def filter_group(df: pd.DataFrame, group: str) -> pd.DataFrame:
-    return df[df["commodity"].isin(set(commodities_in(group)))].copy()
+def section_of(commodity: str) -> str:
+    """Return the dashboard section a commodity belongs to."""
+    if commodity in GROUP_OVERRIDES:
+        return GROUP_OVERRIDES[commodity]
+    grp = _group_map().get(_norm(commodity))
+    return grp if grp in ("Vegetables", "Fruits") else "Cereals & Others"
 
 
+def commodities_in(section: str) -> list[str]:
+    """Catalogue commodity names for a section."""
+    g = load_groups()
+    names = set(g.loc[g["group_name"] == section, "commodity"].astype(str).str.strip())
+    names |= {c for c, s in GROUP_OVERRIDES.items() if s == section}
+    return sorted(names)
+
+
+def filter_group(df: pd.DataFrame, section: str) -> pd.DataFrame:
+    """Rows of df whose commodity belongs to the given section."""
+    if df is None or df.empty or "commodity" not in df.columns:
+        return df.iloc[0:0].copy() if df is not None else pd.DataFrame()
+    return df[df["commodity"].map(section_of) == section].copy()
+
+
+# ---------------------------------------------------------------- per-commodity summaries (chart helpers)
 def commodity_summary(df: pd.DataFrame) -> pd.DataFrame:
     """Per-commodity price stats plus the 30-day price change (last 30d vs previous 30d)."""
     out = df.groupby("commodity").agg(
         avg_price=("modal_price", "mean"), min_price=("modal_price", "min"),
-        max_price=("modal_price", "max"), markets=("market", "nunique"),
-        rows=("modal_price", "size"))
+        max_price=("modal_price", "max"), markets=("market", "nunique"), rows=("modal_price", "size"))
     end = df["date"].max()
     last = df[df["date"] > end - pd.Timedelta(days=30)].groupby("commodity")["modal_price"].mean()
     prev = df[(df["date"] <= end - pd.Timedelta(days=30))
@@ -58,57 +93,41 @@ def market_summary(df: pd.DataFrame, top_n: int = 12) -> pd.DataFrame:
     return out.round(0).sort_values("rows", ascending=False).head(top_n).reset_index()
 
 
-def render_group_page(group: str, title: str, icon: str) -> None:
-    """Shared Streamlit page body for the Fruits and Vegetables sections."""
-    import plotly.express as px
+# ---------------------------------------------------------------- section page
+def group_page(b: dict, section: str, icon: str, title: str, subtitle: str) -> None:
+    """Render a commodity-section page: header, KPIs and the shared analysis sub-tabs."""
     import streamlit as st
 
-    from . import state
-    from .eda import monthly_trend
-    from .visualisations import palette, style
+    from . import sections, state
 
-    b = state.get()
     st.title(f"{icon} {title}")
     state.banner()
-    df = filter_group(b["prices"], group)
+    st.caption(subtitle)
+    df = filter_group(b["prices"], section)
     if df.empty:
-        st.info(f"No {group.lower()} appear in the current data or filters. Commodities are matched against "
-                f"AGMARKNET's official group list (data/commodity_groups.csv).")
-        st.stop()
+        st.info(f"No {section.lower()} commodities are in the current data or the sidebar filters. "
+                "Clear the commodity filter or extend the date range to see them.")
+        return
+    comp = filter_group(b["comp"], section) if b["comp"] is not None and not b["comp"].empty else b["comp"]
+    ctx = {**b, "prices": df, "comp": comp}
 
-    latest30 = df[df["date"] > df["date"].max() - pd.Timedelta(days=30)]
+    last30 = df[df["date"] > df["date"].max() - pd.Timedelta(days=30)]
     c = st.columns(4)
     c[0].metric("Commodities", df["commodity"].nunique())
     c[1].metric("Markets", df["market"].nunique())
-    c[2].metric("Avg price (30d)", f"₹{latest30['modal_price'].mean():,.0f}/q")
+    c[2].metric("Avg price (last 30 days)", f"₹{last30['modal_price'].mean():,.0f}/quintal")
     c[3].metric("Latest data", f"{df['date'].max():%d %b %Y}")
 
-    top = df["commodity"].value_counts().head(8).index
-    mt = monthly_trend(df[df["commodity"].isin(top)])
-    st.plotly_chart(style(palette(px.line(mt, x="date", y="modal_price", color="commodity",
-                                        title="Monthly average modal price (₹/quintal)"))),
-                    use_container_width=True)
-
-    left, right = st.columns([3, 2])
-    with left:
-        st.subheader("Commodity price summary")
-        st.caption("30-day change compares the last 30 days with the 30 days before.")
-        st.dataframe(commodity_summary(df), use_container_width=True,
-                     hide_index=True,
-                     column_config={"change_30d_%": st.column_config.NumberColumn("30d change %", format="%.1f")})
-    with right:
-        st.subheader("Top markets")
-        st.plotly_chart(style(px.bar(market_summary(df), x="market", y="avg_price",
-                                    title="Average modal price by market (₹/quintal)")),
-                        use_container_width=True)
-
-    st.subheader("Seasonality")
-    st.caption("Seasonal price index: 1.0 is the commodity's average month, >1 means that month is usually "
-               "more expensive. Computed from the current data.")
-    mat = seasonal_matrix(df)
-    st.plotly_chart(style(px.imshow(mat, text_auto=True, aspect="auto", color_continuous_scale="RdYlGn_r",
-                                   zmin=0.5, zmax=1.5, labels=dict(x="month", y="commodity", color="index"),
-                                   title="Month x commodity seasonal index"), 420),
-                    use_container_width=True)
-    st.download_button(f"⬇️ Download {group.lower()} data (CSV)", df.to_csv(index=False),
-                       f"{group.lower()}_market_data.csv", "text/csv")
+    tabs = st.tabs(GROUP_TABS, key=f"section_tabs_{section}")
+    with tabs[0]:
+        sections.commodity_intelligence(ctx)
+    with tabs[1]:
+        sections.surplus_risk(ctx)
+    with tabs[2]:
+        sections.price_forecasting(ctx)
+    with tabs[3]:
+        sections.weather_analysis(ctx)
+    with tabs[4]:
+        sections.market_comparison(ctx)
+    with tabs[5]:
+        sections.insights(ctx)

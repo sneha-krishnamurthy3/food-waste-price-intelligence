@@ -40,6 +40,13 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Content-T
 PARTIAL = DATA_PROCESSED / "ceda_arrivals_partial"
 SOURCE = "CEDA AGMARKNET mirror (agmarknet.ceda.ashoka.edu.in) daily arrivals, district total"
 
+# app commodity name (lower) -> CEDA catalogue name (lower) for names the fuzzy match misses
+CEDA_NAME_ALIASES = {
+    "jack fruit(ripe)": "jack fruit",
+    "elephant yam(suran)/amorphophallus": "elephant yam (suran)",
+    # CEDA's separate "Ladies Finger" entry has no quantities; its "Bhindi (Ladies Finger)" series does
+    "ladies finger": "bhindi (ladies finger)",
+}
 # app canonical district -> CEDA (Census 2011) district id
 CEDA_DISTRICT_IDS = {
     "Belagavi": 555, "Bagalkot": 556, "Vijayapura": 557, "Bidar": 558, "Raichur": 559, "Koppal": 560,
@@ -66,6 +73,7 @@ def ceda_commodity_ids() -> dict:
 
 def match_commodity(name: str, cmap: dict):
     key = name.strip().lower()
+    key = CEDA_NAME_ALIASES.get(key, key)
     if key in cmap:
         return cmap[key]
     close = difflib.get_close_matches(key, list(cmap), n=1, cutoff=0.85)

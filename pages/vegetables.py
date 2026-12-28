@@ -1,3 +1,4 @@
-from src.produce import render_group_page
+from src import produce, state
 
-render_group_page("Vegetables", "Vegetables", "🥬")
+produce.group_page(state.get(), "Vegetables", "🥬", "Vegetables",
+                   "Vegetable prices, arrivals, surplus-risk and forecasts. Every tab follows the sidebar filters.")

@@ -70,15 +70,6 @@ with st.sidebar:
                     st.rerun()
             except Exception as e:
                 st.error(f"Live fetch failed: {e}")
-    with st.expander("🔍 Page zoom"):
-        zoom = st.slider("Zoom the page", 100, 400, 100, 5, format="%d%%",
-                         help="Magnifies the main page without re-flowing it: the layout and alignment stay "
-                              "exactly the same, everything just gets bigger (scroll to reach the edges). "
-                              "Zoom out stops at 100%. In a normal browser, Ctrl +/- also works.")
-    st.markdown(f"""<style>
-    [data-testid="stMain"] {{ overflow: auto; }}
-    [data-testid="stMain"] .block-container {{ transform-origin: top left; transform: scale({zoom / 100:.2f}); }}
-    </style>""", unsafe_allow_html=True)
     try:
         if dc.has_raw_prices():
             rp, rr = dc.load_raw_folder()
@@ -128,14 +119,6 @@ pg = st.navigation([
     st.Page("pages/overview.py", title="Overview", icon="📊", default=True),
     st.Page("pages/vegetables.py", title="Vegetables", icon="🥬"),
     st.Page("pages/fruits.py", title="Fruits", icon="🍎"),
-    st.Page("pages/commodity_intelligence.py", title="Commodity Intelligence", icon="🥕"),
-    st.Page("pages/surplus_risk.py", title="Surplus & Wastage Risk", icon="⚠️"),
-    st.Page("pages/price_forecasting.py", title="Price Forecasting", icon="📈"),
-    st.Page("pages/weather_analysis.py", title="Weather & Seasonality", icon="🌧️"),
-    st.Page("pages/market_comparison.py", title="Market Comparison", icon="🏪"),
-    st.Page("pages/insights.py", title="Insights & Recommendations", icon="💡"),
-    st.Page("pages/data_quality.py", title="Data & Quality", icon="🧪"),
-    st.Page("pages/sql_explorer.py", title="SQL Explorer", icon="🗄️"),
-    st.Page("pages/about.py", title="About the Project", icon="🎓"),
-])
+    st.Page("pages/cereals_others.py", title="Cereals & Others", icon="🌾"),
+], position="top")
 pg.run()

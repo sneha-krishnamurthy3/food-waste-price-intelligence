@@ -144,8 +144,9 @@ def validate(comp: pd.DataFrame, horizon: int = 14) -> pd.DataFrame:
                                     "fwd_arrival_ratio": fa, "price_change_next_30d_%": (p.shift(-30) / p - 1) * 100}))
     c = pd.concat(frames).dropna()
     c["risk_category"] = c["risk_score"].apply(categorise)
-    out = c.groupby("risk_category").agg(days=("risk_score", "size"), **{
-        f"fwd_{horizon}d_price_vs_90d_norm_%": ("fwd_price_vs_norm_%", "mean"),
-        f"fwd_{horizon}d_arrival_ratio": ("fwd_arrival_ratio", "mean"),
-        "price_change_next_30d_%": ("price_change_next_30d_%", "mean")})
-    return out.reindex(list(RISK_BANDS)).round(2).reset_index()
+    out = c.groupby("risk_category").agg(Days=("risk_score", "size"), **{
+        f"Avg price in next {horizon} days vs normal (%)": ("fwd_price_vs_norm_%", "mean"),
+        f"Arrivals in next {horizon} days vs normal (x)": ("fwd_arrival_ratio", "mean"),
+        "Price change in the following 30 days (%)": ("price_change_next_30d_%", "mean")})
+    out = out.reindex(list(RISK_BANDS)).round(2).reset_index()
+    return out.rename(columns={"risk_category": "Risk level"})

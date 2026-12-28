@@ -1,0 +1,137 @@
+Bajra(Pearl Millet/Cumbu)
+Barley(Jau)
+Barnyard Millet
+Basmati Rice
+Beaten Rice
+Bejhar
+Broken Rice
+Browntop Millet
+Chakhao(Black Rice)
+Foxtail Millet(Navane)
+Hybrid Cumbu
+Jaee
+Jowar(Sorghum)
+Kodo Millet(Varagu)
+Kutki
+Little Millet
+Maize
+Paddy(Basmati)
+Paddy(Common)
+Paddy(Fine/Superfine/Grade A)
+Paddy(Non-Basmati Aromatic/GI Tagged)
+Proso Millet
+Quinoa
+Ragi(Finger Millet)
+Rala
+Rice
+Rice(Fine/Superfine/Grade A)
+Rice(Non-Basmati Aromatic/GI Tagged)
+Sajje
+Same/Savi
+Soji
+Sweet Corn
+T.V. Cumbu
+Wheat
+Almond(Badam)
+Cashewnuts
+Chest Nut
+Dates
+Dry Grapes
+Fig (Dry)
+Makhana(Foxnut)
+Pine Nut(Chilgoza /Niyoza)
+Pista(Pistachio)
+Walnut
+Water chestnut
+Castor Seed
+Coconut Seed
+Copra
+Cotton Seed
+Ground Nut Seed
+Groundnut
+Groundnut(Split)
+Gurellu
+Honge seed
+Kuchur - Kusum Seed
+Laha
+Linseed
+Mustard
+Niger Seed(Ramtil)
+Safflower
+Sal Seeds
+"Sesamum(Sesame,Gingelly,Til)"
+Soha
+Soyabean
+Sunflower/Sunflower Seed
+Suva(Dill Seed)
+Taramira
+Toria
+Alasande Gram
+Avare Dal
+Bengal Gram Dal(Chana Dal)
+Bengal Gram(Gram)(Whole)
+Big Gram
+Black Gram Dal(Urd Dal)
+Black Gram(Urd Beans)(Whole)
+Bullar
+Chennangi Dal
+Chennangi(Whole)
+Cowpea(Lobia/Karamani)
+Dal Mix
+Field Gram
+Green Gram Dal(Moong Dal)
+Green Gram(Moong)(Whole)
+Green Peas
+Guar Seed(Cluster Beans Seed)
+Kabuli Chana(Chickpeas-White)
+Karamani
+Kidney Beans(Rajma)
+Kulthi(Horse Gram)
+Lak(Teora)
+Lentil(Masur)(Whole)
+Masur Dal
+Mataki
+Moath Dal
+Other Pulses
+Peas(Dry)
+Red gram split/Arhar dal/Tur dal
+Red gram/Arhar/Tur(whole)
+Rice Bean
+Tevada
+Thinai(Italian Millet)
+White Peas
+Wild Bean / Pod
+buttery
+Ajwan
+Asgand
+Betelnuts
+Black pepper
+Cardamom
+Chili Red
+Cinamon(Dalchini)
+Cloves
+Coca
+Coconut
+Corriander seed
+Cummin Seed(Jeera)
+Dry Chillies
+Ginger Seed
+Ginger(Dry)
+Kacholam
+Large Cardamom
+Mace
+Methi Seeds
+Muskmelon Seeds
+Nutmeg
+Pepper garbled
+Pepper ungarbled
+Rayee
+Saffron
+Soanf
+Tamarind
+Turmeric
+Turmeric Powder
+dried mango
+mango powder
+nigella
+poppy seeds

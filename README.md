@@ -77,9 +77,10 @@ data/sample (synth) ─┘                                       ├─► risk_
 | `sql/02_views.sql` | Analytical views: momentum, spike days, seasonality, market gaps, arrival anomalies |
 | `sql/03_analysis.sql` | Named business-question queries (parsed by the SQL Explorer page) |
 | `src/sql_store.py` | Builds the SQLite warehouse and executes the SQL catalog |
-| `src/produce.py` | Fruit/vegetable grouping (AGMARKNET's official commodity groups) and the shared produce page |
-| `pages/*.py` | 12 dashboard pages |
-| `scripts/` | Real-data downloaders (data.gov.in prices, rainfall) |
+| `src/produce.py` | Commodity sections (Vegetables / Fruits / Cereals & Others, from AGMARKNET's official groups) and the shared tabbed section page |
+| `src/sections.py` | The tab content: Dashboard, Commodity Intelligence, Surplus & Wastage Risk, Price Forecasting, Weather & Seasonality, Market Comparison, Insights, Data & Quality, SQL Explorer, About |
+| `pages/*.py` | 4 top-level pages: Overview · Vegetables · Fruits · Cereals & Others |
+| `scripts/` | Real-data downloaders (data.gov.in prices, CEDA arrivals, rainfall) |
 
 ## 5. Methodology
 **Cleaning**: parse dates/numbers; standardise names (`config.COMMODITY_ALIASES`, `MARKET_ALIASES`); impute missing modal price only from that row's min/max midpoint (flagged `modal_imputed`); drop non-positive prices and exact duplicates (date × market × commodity × variety); set negative arrivals to missing; flag (not delete) outliers where |price − rolling 31-day median| > 5 × robust MAD. A cleaning report is shown on *Data & Quality*.
@@ -118,10 +119,15 @@ Low < 0.33 ≤ Moderate < 0.60 ≤ High
 8. Automatic daily refresh: add `DATA_GOV_IN_API_KEY` as a GitHub Actions secret (Settings → Secrets and variables → Actions). `.github/workflows/refresh-data.yml` then fetches a snapshot every morning and commits it, so history keeps growing without you running anything.
 
 ### Tests
-`pytest -q` runs 32 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the arrivals-file loader + district-arrivals merge, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and a render test of all 12 dashboard pages.
+`pytest -q` runs 24 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the arrivals-file loader + district-arrivals merge, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and render tests of the 4 top-level pages (Overview, Vegetables, Fruits, Cereals & Others — rendering a page runs all of its tabs).
 
 ## 7. Dashboard pages
-Overview · Vegetables · Fruits · Commodity Intelligence · Surplus & Wastage Risk · Price Forecasting · Weather & Seasonality · Market Comparison · Insights & Recommendations · Data & Quality · SQL Explorer · About the Project (mirrors the presentation: objectives, methodology, architecture, literature). All pages respond to the sidebar commodity/market/date filters; CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights page. The SQL Explorer runs the queries in `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, and lets you run your own SQL. The sidebar's **Page zoom** control (50-400%) scales the whole page like browser zoom, and a trackpad pinch gesture (Ctrl+wheel) zooms too.
+Navigation sits in the top bar with **four sections** — **Overview**, **Vegetables**, **Fruits** and **Cereals & Others**:
+
+- **Overview** has tabs: **Dashboard** (KPIs, price trends, surplus-risk ranking, a plain-language “What am I looking at?” guide) · **Data & Quality** (cleaning report, arrivals coverage, sources) · **SQL Explorer** (runs `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, plus your own SQL) · **About the Project**.
+- **Each commodity section** (Vegetables / Fruits / Cereals & Others) has the same six tabs, filtered to that group: **Commodity Intelligence** · **Surplus & Wastage Risk** · **Price Forecasting** · **Weather & Seasonality** · **Market Comparison** · **Insights & Recommendations**.
+
+Every tab follows the sidebar filters (commodity, market, date range, risk weights). Tables use plain-language column names (e.g. “Avg price in next 14 days vs normal (%)” instead of formula names) and each metric has a short explanation. CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights tab.
 
 ## 8. Screenshots
 ![Overview](reports/screenshots/overview.jpeg)
