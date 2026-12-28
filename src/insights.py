@@ -36,17 +36,25 @@ def generate(df: pd.DataFrame, latest: pd.DataFrame, ranking: pd.DataFrame) -> l
                             "text": f"{com} prices in {top} are {s.max() / med:.1f}× more volatile (30-day) than "
                                     f"the median of other markets.",
                             "action": "Use shorter-term contracts or split sales over several days in this market."})
-    for com in df["commodity"].unique():
-        sp = market_spread(df, com)
-        if len(sp) >= 2:
-            hi, lo = sp.iloc[0], sp.iloc[-1]
-            gap = (hi["modal_price"] / lo["modal_price"] - 1) * 100
-            if gap >= 15:
-                ins.append({"type": "Market opportunity", "level": "Info",
-                            "text": f"{com}: {hi['market']} (₹{hi['modal_price']:,.0f}/q) is {gap:.0f}% above "
-                                    f"{lo['market']} (₹{lo['modal_price']:,.0f}/q) in the latest week.",
-                            "action": f"Sellers near {lo['market']} may get better prices in {hi['market']} "
-                                      "if transport + commission cost is below the gap (not included here)."})
+    # Latest quote per market inside the last 7 days of each commodity (same table market_spread builds),
+    # computed in one grouped pass instead of filtering the whole frame once per commodity.
+    d = df[["commodity", "market", "date", "modal_price"]]
+    dmax = d["date"].groupby(d["commodity"]).transform("max")
+    last = d[d["date"] > dmax - pd.Timedelta(days=7)].sort_values("date").groupby(["commodity", "market"]).tail(1)
+    if not last.empty:
+        mx = last.groupby("commodity")["modal_price"].transform("max")
+        mn = last.groupby("commodity")["modal_price"].transform("min")
+        cnt = last.groupby("commodity")["modal_price"].transform("size")
+        ok = (cnt >= 2) & (mx / mn - 1 >= 0.15)
+        hi_rows = last[ok & (last["modal_price"] == mx)]
+        lo_rows = last[ok & (last["modal_price"] == mn)]
+        for hi, lo in zip(hi_rows.itertuples(), lo_rows.itertuples()):
+            gap = (hi.modal_price / lo.modal_price - 1) * 100
+            ins.append({"type": "Market opportunity", "level": "Info",
+                        "text": f"{hi.commodity}: {hi.market} (₹{hi.modal_price:,.0f}/q) is {gap:.0f}% above "
+                                f"{lo.market} (₹{lo.modal_price:,.0f}/q) in the latest week.",
+                        "action": f"Sellers near {lo.market} may get better prices in {hi.market} "
+                                  "if transport + commission cost is below the gap (not included here)."})
     if df["date"].dt.year.nunique() >= 2:
         sp = seasonal_profile(df)
         nm = (df["date"].max() + pd.DateOffset(months=1)).month

@@ -9,6 +9,7 @@ models/*.pkl
 # Generated (synthetic) datasets - see data/raw/SOURCES.md. Never commit as real data.
 data/sample/SYNTHETIC_agmarknet_karnataka_2015_2026_full.csv
 data/processed/*.db
+data/processed/app_cache/
 data/processed/partial/
 data/processed/arrivals_partial/
 data/processed/ceda_arrivals_partial/

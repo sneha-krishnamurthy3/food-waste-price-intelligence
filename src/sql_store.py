@@ -95,14 +95,44 @@ def run(conn: sqlite3.Connection, sql: str) -> pd.DataFrame:
     return pd.read_sql_query(sql, conn)
 
 
+def open_cached_database(path, key: str, prices: pd.DataFrame, rain: pd.DataFrame) -> sqlite3.Connection:
+    """Open the SQLite warehouse, reusing the copy saved at ``path`` when its key matches."""
+    path = Path(path)
+    meta = path.with_suffix(".key")
+    if path.exists() and meta.exists():
+        try:
+            if meta.read_text(encoding="utf-8") == key:
+                conn = sqlite3.connect(path, check_same_thread=False)
+                conn.execute("SELECT COUNT(*) FROM fact_price").fetchone()
+                return conn
+        except sqlite3.Error:
+            pass
+    conn = build_database(prices, rain)
+    try:
+        tmp = path.with_suffix(".tmp")
+        tmp.unlink(missing_ok=True)
+        disk = sqlite3.connect(tmp)
+        conn.backup(disk)
+        disk.close()
+        tmp.replace(path)
+        meta.write_text(key, encoding="utf-8")
+    except Exception:
+        pass  # disk cache is optional
+    return conn
+
+
 def schema_overview(conn: sqlite3.Connection) -> pd.DataFrame:
-    """Tables and views with their column counts, for display in the app."""
+    """Tables and views with their column/row counts, for display in the app.
+
+    Row counts are only computed for real tables - counting a window-function view would recompute the
+    whole view (tens of seconds on the full data), so views get a blank row count.
+    """
     objects = pd.read_sql_query(
         "SELECT type, name FROM sqlite_master WHERE type IN ('table', 'view') "
         "AND name NOT LIKE 'sqlite_%' ORDER BY type DESC, name", conn)
     counts = []
-    for name in objects["name"]:
-        n = conn.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0]
+    for name, typ in zip(objects["name"], objects["type"]):
+        n = conn.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0] if typ == "table" else None
         cols = len(conn.execute(f'PRAGMA table_info("{name}")').fetchall())
         counts.append({"rows": n, "columns": cols})
     return pd.concat([objects, pd.DataFrame(counts)], axis=1)

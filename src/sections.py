@@ -14,6 +14,7 @@ import plotly.express as px
 import streamlit as st
 
 from . import sql_store
+from . import state
 from .config import MIN_FORECAST_OBS, RISK_COLOURS
 from .eda import monthly_trend, price_vs_arrivals, with_rain
 from .forecasting import MODELS, evaluate, forecast
@@ -34,6 +35,13 @@ RANK_COLS = {"commodity": "Commodity", **{k: SHORT[k] for k in COMPONENTS}, "ris
 LATEST_COLS = {"commodity": "Commodity", "market": "Market", "date": "As of", "risk_score": "Risk score",
                "risk_category": "Risk level", "arrival_ratio": "Arrivals vs normal (×)",
                "price_change_14d_%": "Price change, 14 days (%)", "explanation": "Why"}
+_SQL_CACHE: dict = {}   # (data fingerprint, question) -> result frame (process-wide; cleared when data changes)
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def _validate_cached(comp: pd.DataFrame) -> pd.DataFrame:
+    """Back-check table (cached - identical comp gives the identical table)."""
+    return validate(comp)
 
 
 def _risk_explainer() -> str:
@@ -244,7 +252,7 @@ def surplus_risk(b: dict) -> None:
                "followed by prices below their normal level and arrivals still above normal over the next 14 days "
                "(a persisting surplus). Over 30 days prices usually recover, so the score is a short-term warning. "
                "This is a consistency check, not proof of food waste.")
-    st.dataframe(validate(comp), hide_index=True, use_container_width=True)
+    st.dataframe(_validate_cached(comp), hide_index=True, use_container_width=True)
     st.caption("How to read the table: e.g. a value of −10 in 'Avg price in next 14 days vs normal (%)' for High means "
                "that after High-risk days prices were on average 10% below their 90-day normal. 'Arrivals next 14 days "
                "vs normal (×)' above 1 means more arrivals than usual. Negative price + above-1 arrivals after High = "
@@ -464,7 +472,7 @@ def sql_explorer(b: dict) -> None:
 
     @st.cache_resource(show_spinner="Building the SQLite warehouse…")
     def _warehouse(fingerprint: str, _prices, _rain):
-        return sql_store.build_database(_prices, _rain)
+        return sql_store.open_cached_database(state.CACHE_DIR / "warehouse.sqlite", fingerprint, _prices, _rain)
 
     fingerprint = (f"{len(prices)}|{prices['date'].min()}|{prices['date'].max()}|"
                    f"{prices['market'].nunique()}|{prices['commodity'].nunique()}|{len(rain)}")
@@ -477,7 +485,12 @@ def sql_explorer(b: dict) -> None:
         st.caption(catalog[name]["description"])
         st.code(catalog[name]["sql"], language="sql")
         try:
-            res = sql_store.run(conn, catalog[name]["sql"])
+            ck = f"{fingerprint}|{name}"
+            if ck not in _SQL_CACHE:
+                _SQL_CACHE[ck] = sql_store.run(conn, catalog[name]["sql"])
+                if len(_SQL_CACHE) > 40:
+                    _SQL_CACHE.pop(next(iter(_SQL_CACHE)))
+            res = _SQL_CACHE[ck]
             st.dataframe(res, use_container_width=True, hide_index=True)
             st.download_button("⬇️ Download result (CSV)", res.to_csv(index=False),
                                f"sql_{name.lower().replace(' ', '_')}.csv", "text/csv")

@@ -36,35 +36,50 @@ def categorise(score: float) -> str:
 
 
 def _seasonal_decline_prob(p: pd.Series) -> pd.Series:
-    m = p.resample("MS").mean().dropna()
-    nxt = m.shift(-1, freq="MS").reindex(m.index)
-    falls = (nxt < m * 0.97)[nxt.notna()]
-    prob = falls.groupby(falls.index.month).mean()
-    return pd.Series(p.index.month.map(prob), index=p.index)
+    """For each day: share of past years in which next calendar month's mean price was >=3% lower."""
+    keys = p.index.year.to_numpy() * 12 + p.index.month.to_numpy() - 1
+    m = pd.Series(p.to_numpy(dtype=float)).groupby(keys).mean().dropna()
+    if m.empty:
+        return pd.Series(np.nan, index=p.index)
+    nxt = m.reindex(m.index.to_numpy() + 1).to_numpy()
+    falls = (nxt < m.to_numpy() * 0.97) & ~np.isnan(nxt)
+    prob = pd.Series(falls.astype(float)).groupby((m.index.to_numpy() % 12) + 1).mean()
+    return pd.Series(pd.Series(p.index.month.to_numpy()).map(prob).to_numpy(), index=p.index)
 
 
 def components(ts: pd.DataFrame, rain: pd.Series | None = None) -> pd.DataFrame:
+    """Build the component table for one commodity x market daily series (fast, numpy-based)."""
+    idx = ts.index
+    month = idx.month
     p = ts["modal_price"].ffill(limit=7)
     a14 = ts["arrivals_tonnes"].replace(0, np.nan).rolling(14, min_periods=5).mean()
-    base = a14.groupby(a14.index.month).transform("mean")
-    out = pd.DataFrame(index=ts.index)
-    out["modal_price"] = ts["modal_price"]
-    out["arrival_ratio"] = a14 / base
-    out["arrival_anomaly"] = ((out["arrival_ratio"] - 1) / 0.8).clip(0, 1)
-    out["price_change_14d_%"] = (p / p.shift(14) - 1) * 100
-    out["price_vs_norm_%"] = (p / p.rolling(90, min_periods=30).median() - 1) * 100
-    out["price_decline"] = ((-out["price_change_14d_%"] / 30).clip(0, 1) * (-out["price_vs_norm_%"] / 30).clip(0, 1)) ** 0.5
+    base = a14.groupby(month).transform("mean")
+    ratio = (a14 / base).to_numpy(dtype=float)
+    p14 = (p / p.shift(14) - 1) * 100
+    pnorm = (p / p.rolling(90, min_periods=30).median() - 1) * 100
+    decline = np.sqrt(np.clip(-p14.to_numpy(dtype=float) / 30, 0, 1) * np.clip(-pnorm.to_numpy(dtype=float) / 30, 0, 1))
     vol = np.log(p).diff().rolling(30, min_periods=15).std()
-    out["vol30"] = vol
-    out["volatility"] = vol.rank(pct=True)
-    out["seasonal"] = _seasonal_decline_prob(p) if p.notna().sum() > 400 else np.nan
+    data = {
+        "modal_price": ts["modal_price"].to_numpy(dtype=float),
+        "arrival_ratio": ratio,
+        "arrival_anomaly": np.clip((ratio - 1) / 0.8, 0, 1),
+        "price_change_14d_%": p14.to_numpy(dtype=float),
+        "price_vs_norm_%": pnorm.to_numpy(dtype=float),
+        "price_decline": decline,
+        "vol30": vol.to_numpy(dtype=float),
+        "volatility": vol.rank(pct=True).to_numpy(dtype=float),
+        "seasonal": (_seasonal_decline_prob(p) if p.notna().sum() > 400 else pd.Series(np.nan, index=idx)).to_numpy(dtype=float),
+    }
     if rain is not None and rain.notna().sum() > 365:
-        r14 = rain.reindex(ts.index).rolling(14, min_periods=7).sum()
-        z = (r14 - r14.groupby(r14.index.month).transform("mean")) / r14.groupby(r14.index.month).transform("std")
-        out["rain14_mm"], out["weather"] = r14, (z / 3).clip(0, 1)
+        r14 = rain.reindex(idx).rolling(14, min_periods=7).sum()
+        mm = r14.groupby(month)
+        z = (r14 - mm.transform("mean")) / mm.transform("std")
+        data["rain14_mm"] = r14.to_numpy(dtype=float)
+        data["weather"] = np.clip(z.to_numpy(dtype=float) / 3, 0, 1)
     else:
-        out["rain14_mm"], out["weather"] = np.nan, np.nan
-    return out
+        data["rain14_mm"] = np.nan
+        data["weather"] = np.nan
+    return pd.DataFrame(data, index=idx)
 
 
 def score(comp: pd.DataFrame, weights: dict | None = None) -> pd.Series:
@@ -73,6 +88,24 @@ def score(comp: pd.DataFrame, weights: dict | None = None) -> pd.Series:
     num = (c * w).sum(axis=1, min_count=1)
     den = c.notna().mul(w).sum(axis=1)
     return (num / den.replace(0, np.nan)).clip(0, 1)
+
+
+def add_score(comp: pd.DataFrame, weights: dict | None = None) -> pd.DataFrame:
+    """Return comp with a ``risk_score`` column for the given weights (vectorised over all rows).
+
+    Components that are unavailable (NaN) for a row are skipped and the remaining weights re-normalised.
+    """
+    w = pd.Series(weights or DEFAULT_WEIGHTS)
+    cols = list(w.index)
+    x = comp[cols].to_numpy(dtype=float)
+    wv = w.to_numpy(dtype=float)
+    valid = ~np.isnan(x)
+    num = np.where(valid, x, 0.0) @ wv
+    den = valid.astype(float) @ wv
+    den[den == 0] = np.nan
+    out = comp.copy()
+    out["risk_score"] = np.clip(num / den, 0, 1)
+    return out
 
 
 def explain(row: pd.Series) -> str:
@@ -91,20 +124,42 @@ def explain(row: pd.Series) -> str:
 
 
 def all_components(df: pd.DataFrame, rain_df: pd.DataFrame | None, weights: dict | None = None) -> pd.DataFrame:
-    """Daily components + score for every commodity × market pair (long format)."""
+    """Daily components + score for every commodity × market pair (long format).
+
+    Daily price/arrival series are aggregated once for the whole frame; each pair is then reindexed to
+    its calendar days and passed through ``components``. The weighted score is computed vectorised over
+    the concatenated table (much faster than scoring pair by pair).
+    """
     frames = []
-    for (com, mkt), g in df.groupby(["commodity", "market"]):
-        ts = daily_series(g, com, mkt)
+    rain_by_district: dict = {}
+    if rain_df is not None and not rain_df.empty:
+        for dist, rg in rain_df.groupby("district"):
+            rain_by_district[dist] = rg.set_index("date")["rainfall_mm"].asfreq("D")
+    d = df[["commodity", "market", "district", "date", "modal_price", "arrivals_tonnes"]].copy()
+    w = d["arrivals_tonnes"].fillna(1)
+    d["_pw"] = d["modal_price"] * w
+    d["_w"] = w
+    agg = d.groupby(["commodity", "market", "date"]).agg(pw=("_pw", "sum"), w=("_w", "sum"),
+                                                         arr=("arrivals_tonnes", "sum"))
+    agg["price"] = agg["pw"] / agg["w"]
+    dist_first = d.groupby(["commodity", "market"])["district"].first()
+    for (com, mkt), s in agg.groupby(level=["commodity", "market"]):
+        s = s.droplevel(["commodity", "market"])
+        idx = pd.date_range(s.index.min(), s.index.max(), freq="D")
+        s = s.reindex(idx)
+        ts = pd.DataFrame({"modal_price": s["price"].to_numpy(), "arrivals_tonnes": s["arr"].to_numpy()}, index=idx)
         if ts["modal_price"].notna().sum() < 30:
             continue
-        r = None
-        if rain_df is not None and not rain_df.empty:
-            dist = g["district"].iloc[0]
-            r = rain_df[rain_df["district"] == dist].set_index("date")["rainfall_mm"].asfreq("D")
+        r = rain_by_district.get(dist_first.get((com, mkt)))
         c = components(ts, r)
-        c["risk_score"] = score(c, weights)
-        frames.append(c.assign(commodity=com, market=mkt))
-    return pd.concat(frames).rename_axis("date").reset_index() if frames else pd.DataFrame()
+        c["commodity"] = com
+        c["market"] = mkt
+        frames.append(c)
+    if not frames:
+        return pd.DataFrame()
+    out = pd.concat(frames).rename_axis("date").reset_index()
+    out.insert(len(out.columns) - 2, "risk_score", add_score(out, weights)["risk_score"].to_numpy())
+    return out
 
 
 def latest_risk(comp: pd.DataFrame) -> pd.DataFrame:

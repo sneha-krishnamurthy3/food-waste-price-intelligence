@@ -57,10 +57,11 @@ def commodities_in(section: str) -> list[str]:
 
 
 def filter_group(df: pd.DataFrame, section: str) -> pd.DataFrame:
-    """Rows of df whose commodity belongs to the given section."""
+    """Rows of df whose commodity belongs to the given section (dict lookup - fast on millions of rows)."""
     if df is None or df.empty or "commodity" not in df.columns:
         return df.iloc[0:0].copy() if df is not None else pd.DataFrame()
-    return df[df["commodity"].map(section_of) == section].copy()
+    lookup = {c: section_of(c) for c in df["commodity"].dropna().unique()}
+    return df[df["commodity"].map(lookup).eq(section)].copy()
 
 
 # ---------------------------------------------------------------- per-commodity summaries (chart helpers)

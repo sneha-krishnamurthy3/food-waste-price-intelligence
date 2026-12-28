@@ -80,16 +80,17 @@ with st.sidebar:
                 st.error(f"Live fetch failed: {e}")
     try:
         if dc.has_raw_prices():
-            rp, rr = dc.load_raw_folder()
-            synthetic, source = False, "data/raw: " + ", ".join(sorted(rp["source"].dropna().unique())[:5])
+            data = state.load_data()
+            prices, rain, report, source = data["prices"], data["rain"], data["report"], data["source"]
+            synthetic, comp_all = False, data["comp"]
         else:
             rp, rr = dc.load_sample()
-            synthetic, source = True, "SYNTHETIC SAMPLE (not government data)"
+            prices, rain, report = state.prepare(rp, rr)
+            synthetic, source, comp_all = True, "SYNTHETIC SAMPLE (not government data)", None
     except Exception as e:
         st.error(f"Could not load data: {e}")
         st.stop()
 
-    prices, rain, report = state.prepare(rp, rr)
     if prices.empty:
         st.error("No valid rows after cleaning.")
         st.stop()
@@ -98,7 +99,7 @@ with st.sidebar:
     if section:
         # Only the commodities (and the markets trading them) of the current section are offered.
         st.caption(f"Showing **{section}** only — switch section in the top bar to see other commodities.")
-        sec_mask = prices["commodity"].map(produce.section_of) == section
+        sec_mask = prices["commodity"].map({c: produce.section_of(c) for c in prices["commodity"].unique()}) == section
         coms = sorted(prices.loc[sec_mask, "commodity"].unique())
         mkts = sorted(prices.loc[sec_mask, "market"].unique())
     else:
@@ -123,14 +124,19 @@ with st.sidebar:
 if not sel_c or not sel_m:
     st.warning("Select at least one commodity and one market in the sidebar filters.")
 
-comp = state.risk_components(prices, rain, tuple(sorted(w.items())))
 if sel_c and sel_m:
     mask = prices["commodity"].isin(sel_c) & prices["market"].isin(sel_m) & prices["date"].between(d0, d1)
-    cmask = comp["commodity"].isin(sel_c) & comp["market"].isin(sel_m) & comp["date"].between(d0, d1) if not comp.empty else []
-    comp_sel = comp[cmask] if not comp.empty else comp
+    if synthetic:
+        comp = state.risk_components_raw(prices, rain, tuple(sorted(w.items())))
+        cmask = comp["commodity"].isin(sel_c) & comp["market"].isin(sel_m) & comp["date"].between(d0, d1)
+        comp_sel = comp[cmask]
+    else:
+        cmask = comp_all["commodity"].isin(sel_c) & comp_all["market"].isin(sel_m) & comp_all["date"].between(d0, d1)
+        # weighted only for the filtered rows - keeps interactions fast and memory low
+        comp_sel = state.weighted_components(comp_all[cmask], w)
 else:
     mask = pd.Series(False, index=prices.index)
-    comp_sel = comp.iloc[0:0]
+    comp_sel = comp_all.iloc[0:0] if not synthetic else pd.DataFrame()
 st.session_state["bundle"] = {
     "prices": prices[mask], "all_prices": prices, "rain": rain[rain["date"].between(d0, d1)],
     "comp": comp_sel, "report": report, "synthetic": synthetic,

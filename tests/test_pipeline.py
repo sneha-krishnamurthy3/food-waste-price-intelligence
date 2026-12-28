@@ -54,6 +54,16 @@ def test_risk_scores(data):
     assert categorise(0.1) == "Low" and categorise(0.5) == "Moderate" and categorise(0.9) == "High"
 
 
+def test_add_score_matches_score():
+    from src.risk_scoring import add_score, score
+    df = pd.DataFrame({"arrival_anomaly": [0.5, None, 0.2], "price_decline": [0.1, 0.2, None],
+                       "volatility": [0.3, 0.4, 0.5], "seasonal": [None, 0.1, 0.1],
+                       "weather": [np.nan, np.nan, np.nan]})
+    a = score(df).to_numpy()
+    b = add_score(df)["risk_score"].to_numpy()
+    assert np.allclose(a, b, equal_nan=True)
+
+
 def test_glut_raises_arrival_component():
     idx = pd.date_range("2022-01-01", periods=800)
     ts = pd.DataFrame({"modal_price": 1000.0, "arrivals_tonnes": 100.0}, index=idx)

@@ -38,9 +38,9 @@ Perishable vegetables (tomato, onion, potato…) regularly go through gluts: arr
 | e-NAM – https://enam.gov.in | Trade data | Where accessible | Check portal terms |
 | DES – https://desagri.gov.in | Production statistics | Reports | Govt. publication |
 
-### Included real data (downloaded 23–26 Dec 2026)
-- `data/raw/agmarknet_datagov_karnataka_prices.csv.gz` - **693,727 Karnataka mandi price rows** (2020-01-01 → 2026-12-22, 210 markets, 65 fruit & vegetable commodities) from data.gov.in resource `35985678-…` (GODL), committed gzipped (5.1 MB). This resource has **prices only, no arrivals**.
-- `data/raw/agmarknet_karnataka_arrivals_daily.csv.gz` - **346,497 daily district arrivals** (28 districts, 60 commodities, 2020-01-01 → 2025-10-30) from the CEDA AGMARKNET mirror, committed gzipped (1.3 MB). District totals, merged into `arrivals_tonnes` at load time (split evenly across the district's markets). 67% of cleaned price rows carry arrivals; the arrival-anomaly component works for 2020 – Oct 2025.
+### Included real data (downloaded 23–28 Dec 2026)
+- `data/raw/agmarknet_datagov_karnataka_prices.csv.gz` - **877,163 cleaned Karnataka mandi price rows** (2020-01-01 → 2026-12-27, 358 markets, 121 commodities: fruits, vegetables, cereals, pulses, spices, oil seeds and dry fruits; 1,007,774 raw rows) from data.gov.in resource `35985678-…` (GODL), committed gzipped (8.1 MB). This resource has **prices only, no arrivals**.
+- `data/raw/agmarknet_karnataka_arrivals_daily.csv.gz` - **359,635 daily district arrivals** (28 districts, 63 commodities, 2020-01-01 → 2025-10-30) from the CEDA AGMARKNET mirror, committed gzipped (1.4 MB). District totals, merged into `arrivals_tonnes` at load time (split evenly across the district's markets). Arrivals cover the fruit & vegetable commodities (≈47% of all rows now that cereals are included); the arrival-anomaly component works where arrivals exist (2020 – Oct 2025).
 - `data/raw/rainfall_karnataka_openmeteo.csv` - real daily rainfall for 31 district HQs (Open-Meteo ERA5, CC BY 4.0).
 
 ### Refreshing the real data
@@ -104,7 +104,7 @@ Low < 0.33 ≤ Moderate < 0.60 ≤ High
 
 **Forecasting**: daily series (gaps ≤7 days interpolated). Last 30 days held out chronologically (no leakage). Models: Naive, Seasonal-naive (7-day) baselines; Holt-Winters ETS (log, damped additive trend, weekly season); Gradient Boosting on lags 1–28 + day-of-year terms (recursive). Metrics: MAE, RMSE, MAPE and skill vs best baseline. The lowest-MAE model is refit on all data; 95% intervals are approximate, from hold-out errors widening with √h. Requires ≥120 observations.
 
-**SQL layer**: `src/sql_store.py` loads the cleaned data into a SQLite star schema (`sql/01_schema.sql`) and creates analytical views (`sql/02_views.sql`) with window functions (moving averages, rolling volatility, arrival z-scores). `sql/03_analysis.sql` holds the business questions shown on the SQL Explorer page: gap-and-islands crash episodes, cross-market spreads, `LAG` month-on-month moves, conditional-aggregation seasonality pivots and aggregate-only Pearson correlations. The database is in-memory per session, so any query can be inspected in the page's playground.
+**SQL layer**: `src/sql_store.py` loads the cleaned data into a SQLite star schema (`sql/01_schema.sql`) and creates analytical views (`sql/02_views.sql`) with window functions (moving averages, rolling volatility, arrival z-scores). `sql/03_analysis.sql` holds the business questions shown on the SQL Explorer page: gap-and-islands crash episodes, cross-market spreads, `LAG` month-on-month moves, conditional-aggregation seasonality pivots and aggregate-only Pearson correlations. The warehouse is saved once to `data/processed/app_cache/warehouse.sqlite` and reused, so any query can be inspected in the page's playground without rebuilding it.
 
 ## 6. Installation & running (beginner steps)
 1. Install Python 3.10+ from python.org.
@@ -114,9 +114,18 @@ Low < 0.33 ≤ Moderate < 0.60 ≤ High
    - Windows: `python -m venv .venv` then `.venv\Scripts\activate`
 4. `pip install -r requirements.txt`
 5. `streamlit run app.py` → the browser opens at http://localhost:8501.
-6. The app starts with the labelled **synthetic sample**. To use real data, either upload a CSV in the sidebar or place AGMARKNET exports in `data/raw/` (rainfall files must contain `rain` in the filename) and choose *Real files in data/raw*.
+6. The app loads `data/raw` automatically (the labelled synthetic sample is used only when no real price files exist).
 7. Live data: get a free key at data.gov.in → My Account → API key, paste it into the sidebar's **Live data from data.gov.in** panel and click **Fetch latest snapshot** - the app pulls the latest Karnataka mandi prices, saves a dated snapshot into `data/raw/` and reloads. AGMARKNET publishes once a day, so this is the latest available data, not tick-by-tick quotes.
 8. Automatic daily refresh: add `DATA_GOV_IN_API_KEY` as a GitHub Actions secret (Settings → Secrets and variables → Actions). `.github/workflows/refresh-data.yml` then fetches a snapshot every morning and commits it, so history keeps growing without you running anything.
+
+### Performance & caching
+The full data set (~880k cleaned price rows, ~2.9M daily risk-component rows) is cached so the app stays responsive:
+- `src/state.py` keeps the cleaned data and the risk-component table in memory (keyed by a fingerprint of the raw files) and on disk in `data/processed/app_cache/` (Parquet). A cold start reads that cache in under a second; when a raw data file changes, the fingerprint changes and the cache rebuilds automatically.
+- `python -m scripts.build_cache` pre-builds that cache (about 50 s) — optional, handy before a demo or a deployment.
+- The SQLite warehouse behind SQL Explorer is saved once to `data/processed/app_cache/warehouse.sqlite` and reopened on later runs.
+- The risk-component maths in `src/risk_scoring.py` is vectorised (≈3× faster than scoring pair by pair).
+
+First run on a fresh clone (no cache yet): about a minute to build the cache; afterwards pages load in roughly 3–10 s.
 
 ### Tests
 `pytest -q` runs 24 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the arrivals-file loader + district-arrivals merge, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and render tests of the 4 top-level pages (Overview, Vegetables, Fruits, Cereals & Others — rendering a page runs all of its tabs).
@@ -135,7 +144,7 @@ Every tab follows the sidebar filters (commodity, market, date range, risk weigh
 ![SQL Explorer](reports/screenshots/sql_explorer.jpeg)
 
 ## 9. Results
-The app runs on the included real AGMARKNET/Open-Meteo data (693,727 price rows for 65 fruits & vegetables, 210 markets, 2020–2026; 346,497 daily district arrivals for 2020 – Oct 2025). The synthetic sample remains only for tests and for a fresh clone without data: on it the pipeline behaves as designed (e.g. Gradient Boosting beat both baselines on several series; High-risk days were followed by continued above-normal arrivals), but **those are pipeline checks, not findings about Karnataka markets**.
+The app runs on the included real AGMARKNET/Open-Meteo data (877,163 cleaned price rows for 121 commodities, 358 markets, 2020–2026; 359,635 daily district arrivals for 2020 – Oct 2025). The synthetic sample remains only for tests and for a fresh clone without data: on it the pipeline behaves as designed (e.g. Gradient Boosting beat both baselines on several series; High-risk days were followed by continued above-normal arrivals), but **those are pipeline checks, not findings about Karnataka markets**.
 
 ## 10. Limitations & assumptions
 - Risk score is a proxy; no verified food-waste data is used.
