@@ -127,7 +127,7 @@ Navigation sits in the top bar with **four sections** — **Overview**, **Vegeta
 - **Overview** has tabs: **Dashboard** (KPIs, price trends, surplus-risk ranking, a plain-language “What am I looking at?” guide) · **Data & Quality** (cleaning report, arrivals coverage, sources) · **SQL Explorer** (runs `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, plus your own SQL) · **About the Project**.
 - **Each commodity section** (Vegetables / Fruits / Cereals & Others) has the same six tabs, filtered to that group: **Commodity Intelligence** · **Surplus & Wastage Risk** · **Price Forecasting** · **Weather & Seasonality** · **Market Comparison** · **Insights & Recommendations**.
 
-Every tab follows the sidebar filters (commodity, market, date range, risk weights). Tables use plain-language column names (e.g. “Avg price in next 14 days vs normal (%)” instead of formula names) and each metric has a short explanation. CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights tab.
+Every tab follows the sidebar filters (commodity, market, date range, risk weights). The sidebar commodity and market lists are scoped to the section you are on (e.g. on **Vegetables** only vegetable commodities are listed; **Overview** lists all). Tables use plain-language column names (e.g. “Avg price in next 14 days vs normal (%)” instead of formula names) and each metric has a short explanation. CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights tab.
 
 ## 8. Screenshots
 ![Overview](reports/screenshots/overview.jpeg)

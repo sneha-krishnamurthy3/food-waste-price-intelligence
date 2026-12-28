@@ -4,9 +4,9 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 from src import data_collection as dc
+from src import produce, state
 from src.config import DEFAULT_WEIGHTS
 from src.risk_scoring import LABELS
-from src import state
 
 st.set_page_config(page_title="Food Waste and Price Intelligence", page_icon="🌾", layout="wide")
 st.markdown("""<style>
@@ -49,6 +49,14 @@ div[data-testid="stSidebarNav"] li a span{font-size:0.95rem}
 }
 </style>""", unsafe_allow_html=True)
 
+pg = st.navigation([
+    st.Page("pages/overview.py", title="Overview", icon="📊", default=True),
+    st.Page("pages/vegetables.py", title="Vegetables", icon="🥬"),
+    st.Page("pages/fruits.py", title="Fruits", icon="🍎"),
+    st.Page("pages/cereals_others.py", title="Cereals & Others", icon="🌾"),
+], position="top")
+section = pg.title if pg.title in produce.SECTIONS else None   # None on Overview → all commodities
+
 with st.sidebar:
     st.title("🌾 Food Waste & Price Intelligence")
     st.caption("AI-assisted agricultural market analysis & early warning · Karnataka")
@@ -87,8 +95,17 @@ with st.sidebar:
         st.stop()
 
     st.subheader("Filters")
-    coms = sorted(prices["commodity"].unique())
-    mkts = sorted(prices["market"].unique())
+    if section:
+        # Only the commodities (and the markets trading them) of the current section are offered.
+        st.caption(f"Showing **{section}** only — switch section in the top bar to see other commodities.")
+        sec_mask = prices["commodity"].map(produce.section_of) == section
+        coms = sorted(prices.loc[sec_mask, "commodity"].unique())
+        mkts = sorted(prices.loc[sec_mask, "market"].unique())
+    else:
+        coms = sorted(prices["commodity"].unique())
+        mkts = sorted(prices["market"].unique())
+    if not coms:
+        st.info(f"No {section.lower() if section else 'matching'} commodities are loaded yet.")
     sel_c = st.multiselect("Commodities", coms, default=coms)
     sel_m = st.multiselect("Markets", mkts, default=mkts)
     dmin, dmax = prices["date"].min().date(), prices["date"].max().date()
@@ -104,21 +121,18 @@ with st.sidebar:
         st.caption("Weights are normalised to sum to 1.")
 
 if not sel_c or not sel_m:
-    st.warning("Select at least one commodity and one market.")
-    st.stop()
+    st.warning("Select at least one commodity and one market in the sidebar filters.")
 
 comp = state.risk_components(prices, rain, tuple(sorted(w.items())))
-mask = prices["commodity"].isin(sel_c) & prices["market"].isin(sel_m) & prices["date"].between(d0, d1)
-cmask = comp["commodity"].isin(sel_c) & comp["market"].isin(sel_m) & comp["date"].between(d0, d1) if not comp.empty else []
+if sel_c and sel_m:
+    mask = prices["commodity"].isin(sel_c) & prices["market"].isin(sel_m) & prices["date"].between(d0, d1)
+    cmask = comp["commodity"].isin(sel_c) & comp["market"].isin(sel_m) & comp["date"].between(d0, d1) if not comp.empty else []
+    comp_sel = comp[cmask] if not comp.empty else comp
+else:
+    mask = pd.Series(False, index=prices.index)
+    comp_sel = comp.iloc[0:0]
 st.session_state["bundle"] = {
     "prices": prices[mask], "all_prices": prices, "rain": rain[rain["date"].between(d0, d1)],
-    "comp": comp[cmask] if not comp.empty else comp, "report": report, "synthetic": synthetic,
+    "comp": comp_sel, "report": report, "synthetic": synthetic,
     "source": source, "weights": w, "range": (d0, d1)}
-
-pg = st.navigation([
-    st.Page("pages/overview.py", title="Overview", icon="📊", default=True),
-    st.Page("pages/vegetables.py", title="Vegetables", icon="🥬"),
-    st.Page("pages/fruits.py", title="Fruits", icon="🍎"),
-    st.Page("pages/cereals_others.py", title="Cereals & Others", icon="🌾"),
-], position="top")
 pg.run()
