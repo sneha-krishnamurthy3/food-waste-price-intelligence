@@ -79,4 +79,5 @@ DISTRICT_ALIASES.update({
     "karwar(uttar kannad)": "Uttara Kannada",
     "madikeri(kodagu)": "Kodagu",
     "kalburgi": "Kalaburagi",
+    "yadgiri": "Yadgir",
 })

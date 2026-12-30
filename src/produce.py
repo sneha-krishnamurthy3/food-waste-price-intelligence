@@ -20,7 +20,7 @@ SECTIONS = ["Vegetables", "Fruits", "Cereals & Others"]
 # AGMARKNET lists "Beans" under Pulses, but in this dashboard it belongs with vegetables.
 GROUP_OVERRIDES = {"Beans": "Vegetables"}
 
-GROUP_TABS = ["🥕 Commodity Intelligence", "⚠️ Surplus & Wastage Risk", "📈 Price Forecasting",
+GROUP_TABS = ["📊 Overview", "🥕 Commodity Intelligence", "⚠️ Surplus & Wastage Risk", "📈 Price Forecasting",
               "🌧️ Weather & Seasonality", "🏪 Market Comparison", "💡 Insights & Recommendations"]
 
 
@@ -118,17 +118,27 @@ def group_page(b: dict, section: str, icon: str, title: str, subtitle: str) -> N
     c[1].metric("Markets", df["market"].nunique())
     c[2].metric("Avg price (last 30 days)", f"₹{last30['modal_price'].mean():,.0f}/quintal")
     c[3].metric("Latest data", f"{df['date'].max():%d %b %Y}")
+    cov = df["arrivals_tonnes"].notna().mean()
+    if cov > 0:
+        st.caption(f"📦 Daily arrivals are available for **{cov:.0%}** of the rows in this section "
+                   f"(district totals from the CEDA AGMARKNET mirror, up to 30 Oct 2025). Where arrivals are missing "
+                   f"the risk score uses the remaining signals.")
+    else:
+        st.caption("📦 No daily-arrivals data is available for these commodities yet, so the arrival-anomaly signal is "
+                   "skipped in the risk score and the weights are re-normalised.")
 
     tabs = st.tabs(GROUP_TABS, key=f"section_tabs_{section}")
     with tabs[0]:
-        sections.commodity_intelligence(ctx)
+        sections.section_overview(ctx, section)
     with tabs[1]:
-        sections.surplus_risk(ctx)
+        sections.commodity_intelligence(ctx)
     with tabs[2]:
-        sections.price_forecasting(ctx)
+        sections.surplus_risk(ctx)
     with tabs[3]:
-        sections.weather_analysis(ctx)
+        sections.price_forecasting(ctx)
     with tabs[4]:
-        sections.market_comparison(ctx)
+        sections.weather_analysis(ctx)
     with tabs[5]:
+        sections.market_comparison(ctx)
+    with tabs[6]:
         sections.insights(ctx)

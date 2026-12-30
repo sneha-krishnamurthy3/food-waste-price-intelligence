@@ -20,6 +20,7 @@ from .preprocessing import clean_prices, clean_rain
 from .risk_scoring import add_score, all_components
 
 CACHE_DIR = DATA_PROCESSED / "app_cache"
+CACHE_VERSION = 2   # bump when cleaning / component code changes in a way that alters the cached values
 
 
 def data_key() -> str:
@@ -30,7 +31,7 @@ def data_key() -> str:
     for f in files:
         s = f.stat()
         h.update(f"{f.name}|{s.st_size}|{s.st_mtime_ns}".encode())
-    return h.hexdigest()[:16]
+    return h.hexdigest()[:16] + f"-v{CACHE_VERSION}"
 
 
 def _read_cache(key: str):
@@ -56,6 +57,9 @@ def _write_cache(key: str, prices, rain, comp, report, source) -> None:
         tmp.mkdir(parents=True, exist_ok=True)
         prices.to_parquet(tmp / "prices.parquet", index=False)
         rain.to_parquet(tmp / "rain.parquet", index=False)
+        comp = comp.copy()
+        for c in comp.select_dtypes("float64").columns:   # float32 halves the cache size / memory
+            comp[c] = comp[c].astype("float32")
         comp.to_parquet(tmp / "components.parquet", index=False)
         (tmp / "meta.json").write_text(json.dumps({"key": key, "report": report, "source": source}), encoding="utf-8")
         shutil.rmtree(CACHE_DIR, ignore_errors=True)

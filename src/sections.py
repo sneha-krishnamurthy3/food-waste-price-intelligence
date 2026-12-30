@@ -44,6 +44,68 @@ def _validate_cached(comp: pd.DataFrame) -> pd.DataFrame:
     return validate(comp)
 
 
+SECTION_GUIDE = """
+| Tab | What it answers |
+|---|---|
+| 🥕 **Commodity Intelligence** | Pick a commodity and a market: price history with moving averages, arrivals, price by market, seasonal pattern and unusual days. |
+| ⚠️ **Surplus & Wastage Risk** | Which commodities / markets show early warnings of a surplus (lots of arrivals + falling prices)? Includes the 0–1 risk score and the reasons behind it. |
+| 📈 **Price Forecasting** | A 7- or 30-day price forecast for one commodity in one market, with a test on the last 30 days showing how accurate the model is. |
+| 🌧️ **Weather & Seasonality** | Which months are usually expensive, how rainfall relates to arrivals and prices, and what followed the heaviest-rain weeks. |
+| 🏪 **Market Comparison** | Where is a commodity cheapest vs costliest right now, and how jumpy is each market's price? |
+| 💡 **Insights & Recommendations** | Short, rule-based suggestions (e.g. "this market pays more", "stagger harvest") with the numbers behind them. |
+"""
+
+
+def section_overview(b: dict, section: str) -> None:
+    """Landing tab of a commodity section: what is moving, the price summary, risk snapshot and a guide to the tabs."""
+    from .produce import commodity_summary
+
+    df, comp = b["prices"], b["comp"]
+    if df.empty:
+        st.info("No data for the current filters.")
+        return
+    st.caption("A quick tour of this section — then open the tabs above for the detailed analysis.")
+
+    l, r = st.columns([3, 2])
+    top = df["commodity"].value_counts().head(8).index
+    mt = monthly_trend(df[df["commodity"].isin(top)])
+    l.plotly_chart(style(palette(px.line(mt, x="date", y="modal_price", color="commodity",
+                                         title="Monthly average modal price — 8 most-traded commodities (₹ per quintal)"))),
+                   width="stretch")
+    sums = commodity_summary(df)
+    movers = sums.dropna(subset=["change_30d_%"]).sort_values("change_30d_%")
+    with r:
+        st.markdown("**Biggest 30-day price moves**")
+        if movers.empty:
+            st.caption("Not enough history for a 30-day comparison under the current filters.")
+        else:
+            sel = pd.concat([movers.tail(3).iloc[::-1], movers.head(3)])
+            st.dataframe(sel[["commodity", "avg_price", "change_30d_%"]].rename(columns={
+                "commodity": "Commodity", "avg_price": "Avg price (₹/q)", "change_30d_%": "30-day change (%)"}),
+                hide_index=True, width="stretch")
+            st.caption("Top gainers and losers vs the previous 30 days, under the current filters.")
+
+    st.subheader("Commodity price summary")
+    st.dataframe(sums.rename(columns={"commodity": "Commodity", "avg_price": "Avg price (₹/q)", "min_price": "Min (₹/q)",
+                                      "max_price": "Max (₹/q)", "markets": "Markets", "rows": "Price records",
+                                      "change_30d_%": "30-day change (%)"}),
+                 hide_index=True, width="stretch")
+
+    if comp is not None and not comp.empty:
+        latest = latest_risk(comp)
+        if not latest.empty:
+            rank = commodity_ranking(latest).head(6)
+            st.subheader("Surplus-risk snapshot (latest)")
+            st.dataframe(rank[["commodity", "risk_score", "risk_category", "top_factor"]].rename(columns={
+                "commodity": "Commodity", "risk_score": "Risk score (0–1)", "risk_category": "Risk level",
+                "top_factor": "Main reason"}), hide_index=True, width="stretch")
+            st.caption("An early-warning score, not measured waste. Open the ⚠️ Surplus & Wastage Risk tab for the full "
+                       "table, explanations and history.")
+
+    with st.expander("🧭 What each tab gives you"):
+        st.markdown(SECTION_GUIDE)
+
+
 def _risk_explainer() -> str:
     return ("The **surplus-risk score** (0 to 1) is an early-warning indicator: it rises when a lot of produce "
             "arrives in the market while prices are falling, volatile or weaker than usual for the season. "
@@ -94,12 +156,12 @@ where a **price crash from oversupply (surplus)** may be building up.
         mt = monthly_trend(df[df["commodity"].isin(keep)])
         l.plotly_chart(style(palette(px.line(mt, x="date", y="modal_price", color="commodity",
                                              title="Monthly average modal price (₹ per quintal)"))),
-                       use_container_width=True)
+                       width="stretch")
     if rank is not None:
         shown = rank.head(12)
         r.plotly_chart(risk_bar(shown, "commodity",
                                 title=f"Top {len(shown)} commodities by surplus-risk score"),
-                       use_container_width=True)
+                       width="stretch")
     st.caption("Higher bars = stronger warning signs of a possible surplus (price crash). Read the score as a signal, "
                "not as measured wastage.")
 
@@ -139,27 +201,27 @@ def commodity_intelligence(b: dict) -> None:
     win = st.radio("Chart window", ["6M", "1Y", "2Y", "All"], index=1, horizontal=True, key="ci_window",
                    help="The full history spans several years; a shorter window keeps the daily price, 7-day and 30-day averages readable.")
     tw = t if win == "All" else t[t.index >= t.index.max() - pd.Timedelta(days={"6M": 183, "1Y": 365, "2Y": 730}[win])]
-    st.plotly_chart(price_with_ma(tw, f"{com} — {mk}"), use_container_width=True)
+    st.plotly_chart(price_with_ma(tw, f"{com} — {mk}"), width="stretch")
     st.caption("Dark line = daily modal price · green = 7-day moving average · orange = 30-day moving average "
                "(moving averages smooth day-to-day noise).")
     l, r = st.columns(2)
     l.plotly_chart(style(px.bar(ts.resample("W").sum().reset_index(), x="date", y="arrivals_tonnes",
-                                title="Weekly arrivals (tonnes)")), use_container_width=True)
+                                title="Weekly arrivals (tonnes)")), width="stretch")
     pva = price_vs_arrivals(df, com)
     r.plotly_chart(style(px.scatter(pva, x="arrivals_tonnes", y="modal_price", color="market", trendline=None,
-                                    title="Arrivals vs price (weekly means)", opacity=0.6)), use_container_width=True)
+                                    title="Arrivals vs price (weekly means)", opacity=0.6)), width="stretch")
     st.caption("Do prices fall when arrivals rise? Each dot is one market-week. Arrivals cover daily district arrivals "
                "merged from the CEDA AGMARKNET mirror (available up to 30 Oct 2025).")
     d = df[df["commodity"] == com]
     l, r = st.columns(2)
     box = px.box(d, x="market", y="modal_price", title="Price distribution by market")
     box.update_xaxes(tickangle=-45)
-    l.plotly_chart(style(box, h=460), use_container_width=True, config={"scrollZoom": True})
+    l.plotly_chart(style(box, h=460), width="stretch", config={"scrollZoom": True})
     l.caption("Each box summarises the price range in a market: the line inside is the median, the box the middle half "
               "of days, dots are outlier days.")
     sp = seasonal_profile(d)
     r.plotly_chart(style(palette(px.line(sp, x="month", y=["modal_price_index", "arrivals_tonnes_index"], markers=True,
-                                        title="Seasonal index (1.0 = annual average)"))), use_container_width=True)
+                                        title="Seasonal index (1.0 = annual average)"))), width="stretch")
     r.caption("Above 1.0 = that month is usually more expensive (or arrivals higher) than the annual average.")
     st.subheader("Unusual days (anomaly detection)")
     st.caption("A machine-learning model (Isolation Forest) flags days that look unusual when you consider the "
@@ -173,7 +235,7 @@ def commodity_intelligence(b: dict) -> None:
     zp = an[an["zscore_anomaly"]].reset_index()
     fig.add_scatter(x=zp["date"], y=zp["modal_price"], mode="markers", name="z-score rule",
                     marker=dict(symbol="x", color="#1565c0"))
-    st.plotly_chart(style(fig), use_container_width=True)
+    st.plotly_chart(style(fig), width="stretch")
     both = (an["iforest_anomaly"] & an["zscore_anomaly"]).sum()
     st.write(f"Isolation Forest: **{an['iforest_anomaly'].sum()}** flagged days · simple z-score rule: "
              f"**{an['zscore_anomaly'].sum()}** days · both agree on **{both}**.")
@@ -182,7 +244,7 @@ def commodity_intelligence(b: dict) -> None:
     st.dataframe(flagged.rename(columns={"date": "Date", "modal_price": "Price (₹/quintal)", "arrivals_tonnes": "Arrivals (t)",
                                          "arr_z": "Arrivals vs normal (z-score)", "chg7": "7-day price change (%)",
                                          "vol30": "30-day volatility (%)"}),
-                 use_container_width=True, hide_index=True)
+                 width="stretch", hide_index=True)
 
 
 def surplus_risk(b: dict) -> None:
@@ -202,8 +264,8 @@ def surplus_risk(b: dict) -> None:
     st.subheader("Commodity ranking")
     st.caption("Which commodities currently show the strongest surplus warning? Bars are the latest risk score "
                "(0 = calm, 1 = strong warning).")
-    st.plotly_chart(risk_bar(rank, "commodity"), use_container_width=True)
-    st.dataframe(rank.rename(columns=RANK_COLS), use_container_width=True, hide_index=True,
+    st.plotly_chart(risk_bar(rank, "commodity"), width="stretch")
+    st.dataframe(rank.rename(columns=RANK_COLS), width="stretch", hide_index=True,
                  column_config={"Risk score": st.column_config.ProgressColumn("Risk score", min_value=0, max_value=1,
                                                                                format="%.2f")})
     st.caption("Factor columns are 0–1 scores (higher = signal stronger) for the five ingredients of the risk score. "
@@ -214,7 +276,7 @@ def surplus_risk(b: dict) -> None:
     long["factor"] = long["factor"].map(SHORT)
     st.plotly_chart(style(px.bar(long, x="commodity", y="value", color="factor", barmode="group",
                                  title="The five signals behind each commodity's score (0–1, average across markets)")),
-                    use_container_width=True)
+                    width="stretch")
     st.caption("🟢 Arrivals above normal = more produce than usual for this time of year · Falling prices = prices down "
                "over 14 days and below their 90-day normal · Price volatility = unusually jumpy prices · "
                "Seasonal decline = prices usually fall at this time of year · Heavy rainfall = rain far above normal.")
@@ -225,7 +287,7 @@ def surplus_risk(b: dict) -> None:
                                                        "arrival_ratio", "price_change_14d_%", "explanation"]]
     num = show.select_dtypes("number").columns
     show = show.assign(**{c: show[c].round(2) for c in num}).rename(columns=LATEST_COLS)
-    st.dataframe(show, use_container_width=True, hide_index=True)
+    st.dataframe(show, width="stretch", hide_index=True)
     st.caption("'Arrivals vs normal (×)' — 1.3 means 30% more arrived than the seasonal normal. 'Why' lists the signals "
                "that pushed the score up.")
 
@@ -243,7 +305,7 @@ def surplus_risk(b: dict) -> None:
     fig = palette(px.line(h, x="date", y="risk_score", color="market", title=f"Weekly average risk score — {c}"))
     fig.add_hline(y=0.6, line_dash="dot", line_color=RISK_COLOURS["High"])
     fig.add_hline(y=0.33, line_dash="dot", line_color=RISK_COLOURS["Moderate"])
-    st.plotly_chart(style(fig), use_container_width=True)
+    st.plotly_chart(style(fig), width="stretch")
     st.caption("Dotted lines: Moderate (0.33) and High (0.60) thresholds. A score above the red line means the warning "
                "signals were strong that week. Score history exists where arrivals data exists (to Oct 2025).")
 
@@ -252,7 +314,7 @@ def surplus_risk(b: dict) -> None:
                "followed by prices below their normal level and arrivals still above normal over the next 14 days "
                "(a persisting surplus). Over 30 days prices usually recover, so the score is a short-term warning. "
                "This is a consistency check, not proof of food waste.")
-    st.dataframe(_validate_cached(comp), hide_index=True, use_container_width=True)
+    st.dataframe(_validate_cached(comp), hide_index=True, width="stretch")
     st.caption("How to read the table: e.g. a value of −10 in 'Avg price in next 14 days vs normal (%)' for High means "
                "that after High-risk days prices were on average 10% below their 90-day normal. 'Arrivals next 14 days "
                "vs normal (×)' above 1 means more arrivals than usual. Negative price + above-1 arrivals after High = "
@@ -295,7 +357,7 @@ def price_forecasting(b: dict) -> None:
     if choice != best:
         fc = forecast(s, choice, hz, preds["actual"] - preds[choice])
     hist = s.ffill().iloc[-180:]
-    st.plotly_chart(forecast_chart(hist, fc, preds, f"{com} · {mk} — {hz}-day forecast ({choice})"), use_container_width=True)
+    st.plotly_chart(forecast_chart(hist, fc, preds, f"{com} · {mk} — {hz}-day forecast ({choice})"), width="stretch")
     c = st.columns(3)
     c[0].metric("Last price", f"₹{hist.iloc[-1]:,.0f}")
     c[1].metric(f"Forecast day {hz}", f"₹{fc['forecast'].iloc[-1]:,.0f}",
@@ -307,7 +369,7 @@ def price_forecasting(b: dict) -> None:
     pretty = met.rename(columns={"model": "Model", "MAE": "Avg error (₹/quintal)",
                                  "RMSE": "Error, bigger misses weigh more (₹)", "MAPE_%": "Avg error (%)",
                                  "skill_vs_best_baseline_%": "Better than best simple rule (%)", "note": "Note"})
-    st.dataframe(pretty, hide_index=True, use_container_width=True)
+    st.dataframe(pretty, hide_index=True, width="stretch")
     st.caption("Avg error = how far off the model was on average (₹ per quintal). 'Better than best simple rule' > 0 "
                "means the model beats the simple baselines. If no model beats the baseline, trust the baseline. "
                "The shaded band on the chart is an approximate 95% interval built from those test errors.")
@@ -323,9 +385,9 @@ def weather_analysis(b: dict) -> None:
     sp = seasonal_profile(df)
     l, r = st.columns(2)
     l.plotly_chart(heatmap(sp.pivot(index="commodity", columns="month", values="modal_price_index").round(2) - 1,
-                           "Seasonal price deviation from annual mean"), use_container_width=True)
+                           "Seasonal price deviation from annual mean"), width="stretch")
     r.plotly_chart(heatmap(sp.pivot(index="commodity", columns="month", values="arrivals_tonnes_index").round(2) - 1,
-                           "Seasonal arrivals deviation from annual mean"), use_container_width=True)
+                           "Seasonal arrivals deviation from annual mean"), width="stretch")
     st.caption("Colours show how far each month is above (+) or below (−) the commodity's annual average (0 = average).")
     if rain.empty:
         st.warning("No rainfall data loaded. Upload IMD district rainfall (date, district, rainfall_mm) to enable weather analysis.")
@@ -333,7 +395,7 @@ def weather_analysis(b: dict) -> None:
     dists = sorted(set(rain["district"]) & set(df["district"]))
     rm = rain[rain["district"].isin(dists)].set_index("date").groupby("district")["rainfall_mm"].resample("MS").sum().reset_index()
     st.plotly_chart(style(palette(px.line(rm, x="date", y="rainfall_mm", color="district", title="Monthly rainfall (mm)"))),
-                    use_container_width=True)
+                    width="stretch")
     c1, c2 = st.columns(2)
     com = c1.selectbox("Commodity", sorted(df["commodity"].unique()), key="wx_commodity")
     mk = c2.selectbox("Market", sorted(df[df["commodity"] == com]["market"].unique()), key="wx_market")
@@ -341,12 +403,12 @@ def weather_analysis(b: dict) -> None:
     ts = daily_series(df, com, mk)
     rs = rain[rain["district"] == dist].set_index("date")["rainfall_mm"].asfreq("D")
     st.plotly_chart(heatmap(correlation_table(ts, rs), f"Rank correlation (weekly) — {com}, {mk} / {dist} rainfall"),
-                    use_container_width=True)
+                    width="stretch")
     st.caption("1 = move together, −1 = move in opposite directions, 0 = no relationship (+0.3 or beyond is worth a look). "
                "Correlation does not prove one causes the other.")
     wr = with_rain(df[df["commodity"] == com], rain)
     st.plotly_chart(style(px.scatter(wr, x="rainfall_mm", y="arrivals_tonnes", color="market", opacity=0.5,
-                                     title="Weekly rainfall vs arrivals")), use_container_width=True)
+                                     title="Weekly rainfall vs arrivals")), width="stretch")
     st.subheader("Weather-related disruptions")
     w = ts.resample("W").agg({"modal_price": "mean", "arrivals_tonnes": "sum"}).assign(rain=rs.resample("W").sum())
     heavy = w[w["rain"] > w["rain"].quantile(0.95)].copy()
@@ -356,7 +418,7 @@ def weather_analysis(b: dict) -> None:
     st.dataframe(heavy.round(1).rename(columns={"rain": "Rain (mm)", "arrivals_tonnes": "Arrivals (t)",
                                                  "arrivals_vs_median_%": "Arrivals vs usual week (%)",
                                                  "next_week_price_%": "Next week's price change (%)"}),
-                 use_container_width=True)
+                 width="stretch")
 
 
 def market_comparison(b: dict) -> None:
@@ -380,23 +442,23 @@ def market_comparison(b: dict) -> None:
     st.plotly_chart(style(px.bar(sp, x="market", y="modal_price", error_y=sp["max_price"] - sp["modal_price"],
                                  error_y_minus=sp["modal_price"] - sp["min_price"], color="vs_median_%",
                                  color_continuous_scale="RdYlGn", title="Latest modal price with min–max range")),
-                    use_container_width=True)
+                    width="stretch")
     st.caption("Bar = latest modal price in each market; whiskers = that day's minimum–maximum range; colour = how far "
                "above (red) or below (green) the median market price.")
     st.write("**Latest observations** (each market's most recent report in the last 7 days of data):")
     st.dataframe(sp.rename(columns={"market": "Market", "district": "District", "date": "Date",
                                     "modal_price": "Price (₹/q)", "min_price": "Min (₹/q)", "max_price": "Max (₹/q)",
                                     "arrivals_tonnes": "Arrivals (t)", "vs_median_%": "Vs median (%)"}),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
     st.caption("Price gaps exclude transport, commission (typically several %), loading and quality differences. "
                "A gap is an opportunity only if it exceeds these costs.")
     d = df[df["commodity"] == com].set_index("date").groupby("market")["modal_price"].resample("W").mean().reset_index()
     st.plotly_chart(style(palette(px.line(d, x="date", y="modal_price", color="market", title="Weekly price by market"))),
-                    use_container_width=True)
+                    width="stretch")
     v = d.pivot(index="date", columns="market", values="modal_price").pct_change(fill_method=None).std() * 100
     st.plotly_chart(style(px.bar(v.sort_values().reset_index(), x="market", y=0,
                                  labels={"0": "Weekly price change std (%)"}, title="Volatility by market")),
-                    use_container_width=True)
+                    width="stretch")
     st.caption("Higher bars = that market's prices swing more from week to week.")
 
 
@@ -439,17 +501,17 @@ def data_quality(b: dict) -> None:
                                   with_arrivals=("arrivals_tonnes", lambda s: int(s.notna().sum()))).reset_index()
     cov["arrivals_%"] = (cov["with_arrivals"] / cov["price_rows"] * 100).round(1).astype(str) + "%"
     st.dataframe(cov.rename(columns={"year": "Year", "price_rows": "Price rows", "with_arrivals": "Rows with arrivals"}),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
     st.subheader("Coverage by commodity & market")
     cov = df.groupby(["commodity", "market"]).agg(first=("date", "min"), last=("date", "max"), rows=("date", "size"),
                                                   flagged_outliers=("price_outlier_flag", "sum")).reset_index()
-    st.dataframe(cov, hide_index=True, use_container_width=True)
+    st.dataframe(cov, hide_index=True, width="stretch")
     st.subheader("Summary statistics by commodity & market")
     ss = summary_stats(df, ("commodity", "market")).rename(columns={
         "commodity": "Commodity", "market": "Market", "mean": "Mean price (₹/q)", "median": "Median price (₹/q)",
         "std": "Std dev (₹/q)", "min": "Min (₹/q)", "max": "Max (₹/q)", "count": "Days",
         "cv_pct": "Variability (CV %)", "avg_arrivals_t": "Avg arrivals (t)"})
-    st.dataframe(ss, hide_index=True, use_container_width=True)
+    st.dataframe(ss, hide_index=True, width="stretch")
     st.subheader("Data sources")
     st.markdown("""
 | Source | Use | URL |
@@ -491,13 +553,13 @@ def sql_explorer(b: dict) -> None:
                 if len(_SQL_CACHE) > 40:
                     _SQL_CACHE.pop(next(iter(_SQL_CACHE)))
             res = _SQL_CACHE[ck]
-            st.dataframe(res, use_container_width=True, hide_index=True)
+            st.dataframe(res, width="stretch", hide_index=True)
             st.download_button("⬇️ Download result (CSV)", res.to_csv(index=False),
                                f"sql_{name.lower().replace(' ', '_')}.csv", "text/csv")
         except sqlite3.Error as e:
             st.error(f"SQL error: {e}")
     with tab_schema:
-        st.dataframe(sql_store.schema_overview(conn), use_container_width=True, hide_index=True)
+        st.dataframe(sql_store.schema_overview(conn), width="stretch", hide_index=True)
         with st.expander("Star schema (tables only)"):
             st.code("""dim_date ──┐            dim_market ──┐
            ├─ fact_price ──┘
@@ -507,7 +569,7 @@ dim_date ── fact_rainfall (district)""", language="text")
         q = st.text_area("SQL", "SELECT * FROM v_price_momentum LIMIT 20;", height=140, key="sql_text")
         if st.button("▶️ Run query", key="sql_run"):
             try:
-                st.dataframe(sql_store.run(conn, q), use_container_width=True, hide_index=True)
+                st.dataframe(sql_store.run(conn, q), width="stretch", hide_index=True)
             except sqlite3.Error as e:
                 st.error(f"SQL error: {e}")
 

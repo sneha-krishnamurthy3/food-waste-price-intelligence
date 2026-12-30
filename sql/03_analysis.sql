@@ -151,3 +151,28 @@ SELECT 'orphan market rows', COUNT(*) FROM fact_price f
 UNION ALL
 SELECT 'orphan commodity rows', COUNT(*) FROM fact_price f
     LEFT JOIN dim_commodity c USING (commodity_id) WHERE c.commodity_id IS NULL;
+
+-- name: Arrival surges with falling prices
+-- description: Days when arrivals were well above the seasonal normal while the price dropped - the classic surplus warning pattern.
+SELECT a.date, a.commodity, a.market,
+       ROUND(a.arrivals_tonnes, 1) AS arrivals_tonnes,
+       ROUND(a.arrival_zscore, 2)  AS arrivals_vs_normal_z,
+       ROUND(p.pct_change, 1)      AS price_change_pct,
+       ROUND(p.modal_price, 0)     AS modal_price
+FROM v_arrival_anomaly a
+JOIN v_price_momentum p
+  ON p.date = a.date AND p.commodity = a.commodity AND p.market = a.market
+WHERE a.arrival_zscore >= 1.5
+  AND p.pct_change <= -3
+ORDER BY a.arrival_zscore DESC, p.pct_change
+LIMIT 25;
+
+-- name: Arrivals coverage by year
+-- description: How many price rows carry arrival quantities each year (arrivals come from the CEDA AGMARKNET mirror and end on 30 Oct 2025).
+SELECT substr(f.date_id, 1, 4) AS year,
+       COUNT(*) AS price_rows,
+       SUM(CASE WHEN f.arrivals_tonnes IS NOT NULL THEN 1 ELSE 0 END) AS rows_with_arrivals,
+       ROUND(100.0 * SUM(CASE WHEN f.arrivals_tonnes IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 1) AS arrivals_pct
+FROM fact_price f
+GROUP BY substr(f.date_id, 1, 4)
+ORDER BY year;

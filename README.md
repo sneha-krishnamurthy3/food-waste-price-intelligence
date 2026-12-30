@@ -40,7 +40,7 @@ Perishable vegetables (tomato, onion, potato…) regularly go through gluts: arr
 
 ### Included real data (downloaded 23–28 Dec 2026)
 - `data/raw/agmarknet_datagov_karnataka_prices.csv.gz` - **877,163 cleaned Karnataka mandi price rows** (2020-01-01 → 2026-12-27, 358 markets, 121 commodities: fruits, vegetables, cereals, pulses, spices, oil seeds and dry fruits; 1,007,774 raw rows) from data.gov.in resource `35985678-…` (GODL), committed gzipped (8.1 MB). This resource has **prices only, no arrivals**.
-- `data/raw/agmarknet_karnataka_arrivals_daily.csv.gz` - **359,635 daily district arrivals** (28 districts, 63 commodities, 2020-01-01 → 2025-10-30) from the CEDA AGMARKNET mirror, committed gzipped (1.4 MB). District totals, merged into `arrivals_tonnes` at load time (split evenly across the district's markets). Arrivals cover the fruit & vegetable commodities (≈47% of all rows now that cereals are included); the arrival-anomaly component works where arrivals exist (2020 – Oct 2025).
+- `data/raw/agmarknet_karnataka_arrivals_daily.csv.gz` - **554,325 daily district arrivals** (29 districts, 113 commodities, 2020-01-01 → 2025-10-30) from the CEDA AGMARKNET mirror, committed gzipped (~2.1 MB). District totals, merged into `arrivals_tonnes` at load time (split evenly across the district's markets). About **66%** of cleaned price rows carry arrivals (Vegetables ~71%, Fruits ~62%, Cereals & Others ~58%); the arrival-anomaly component works wherever arrivals exist (2020 – Oct 2025).
 - `data/raw/rainfall_karnataka_openmeteo.csv` - real daily rainfall for 31 district HQs (Open-Meteo ERA5, CC BY 4.0).
 
 ### Refreshing the real data
@@ -127,24 +127,43 @@ The full data set (~880k cleaned price rows, ~2.9M daily risk-component rows) is
 
 First run on a fresh clone (no cache yet): about a minute to build the cache; afterwards pages load in roughly 3–10 s.
 
+### Deploy (Hugging Face Spaces / Docker)
+The repo ships a `Dockerfile` that runs the dashboard on port 7860 (the port Hugging Face Spaces expects):
+1. Create a free account at https://huggingface.co and a new **Docker** Space.
+2. Push this repository to the Space (or upload it), or run it anywhere Docker runs: `docker build -t mandi-app .` then `docker run -p 7860:7860 mandi-app`.
+3. First page load on the host builds the disk cache (~50 s); afterwards pages load in a few seconds.
+
+Hugging Face Spaces (free CPU tier, 16 GB RAM) is the recommended host: the pipeline peaks at roughly 1 GB of memory, so Streamlit Community Cloud's free tier is borderline. CI: `.github/workflows/tests.yml` runs `pytest -q` on every push.
+
 ### Tests
 `pytest -q` runs 25 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the arrivals-file loader + district-arrivals merge, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and render tests of the 4 top-level pages (Overview, Vegetables, Fruits, Cereals & Others — rendering a page runs all of its tabs).
 
 ## 7. Dashboard pages
 Navigation sits in the top bar with **four sections** — **Overview**, **Vegetables**, **Fruits** and **Cereals & Others**:
 
-- **Overview** has tabs: **Dashboard** (KPIs, price trends, surplus-risk ranking, a plain-language “What am I looking at?” guide) · **Data & Quality** (cleaning report, arrivals coverage, sources) · **SQL Explorer** (runs `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, plus your own SQL) · **About the Project**.
-- **Each commodity section** (Vegetables / Fruits / Cereals & Others) has the same six tabs, filtered to that group: **Commodity Intelligence** · **Surplus & Wastage Risk** · **Price Forecasting** · **Weather & Seasonality** · **Market Comparison** · **Insights & Recommendations**.
+- **Overview** has tabs: **Dashboard** (KPIs, price trends, surplus-risk ranking, a plain-language “What am I looking at?” guide) · **Data & Quality** (cleaning report, arrivals coverage by year, sources) · **SQL Explorer** (runs `sql/03_analysis.sql` against a SQLite star schema built from the cleaned data, plus your own SQL) · **About the Project**.
+- **Each commodity section** (Vegetables / Fruits / Cereals & Others) has the same tabs, filtered to that group:
+  **📊 Overview** (the section’s own landing tab: monthly price trend of its most-traded commodities, biggest 30-day movers, full price summary, latest surplus-risk snapshot and a guide to the other tabs) ·
+  **🥕 Commodity Intelligence** · **⚠️ Surplus & Wastage Risk** · **📈 Price Forecasting** · **🌧️ Weather & Seasonality** · **🏪 Market Comparison** · **💡 Insights & Recommendations**.
+  Each section header also shows the share of rows that carry daily arrivals (so it is obvious where the arrival signal is available).
 
 Every tab follows the sidebar filters (commodity, market, date range, risk weights). The sidebar commodity and market lists are scoped to the section you are on (e.g. on **Vegetables** only vegetable commodities are listed; **Overview** lists all). Tables use plain-language column names (e.g. “Avg price in next 14 days vs normal (%)” instead of formula names) and each metric has a short explanation. CSV downloads for filtered data, risk table and forecasts, and a Markdown report on the Insights tab.
 
 ## 8. Screenshots
-![Overview](reports/screenshots/overview.jpeg)
-![Surplus & Wastage Risk](reports/screenshots/surplus_risk.jpeg)
-![SQL Explorer](reports/screenshots/sql_explorer.jpeg)
+![Overview](reports/screenshots/overview.png)
+![Vegetables section — Overview tab](reports/screenshots/vegetables.png)
+![Surplus & Wastage Risk](reports/screenshots/surplus_risk.png)
 
 ## 9. Results
-The app runs on the included real AGMARKNET/Open-Meteo data (877,163 cleaned price rows for 121 commodities, 358 markets, 2020–2026; 359,635 daily district arrivals for 2020 – Oct 2025). The synthetic sample remains only for tests and for a fresh clone without data: on it the pipeline behaves as designed (e.g. Gradient Boosting beat both baselines on several series; High-risk days were followed by continued above-normal arrivals), but **those are pipeline checks, not findings about Karnataka markets**.
+The app runs on the included real AGMARKNET/Open-Meteo data (877,163 cleaned price rows for 121 commodities, 358 markets, 2020–2026; daily district arrivals for 2020 – Oct 2025). Coverage by section:
+
+| Section | Price rows | Commodities | Markets | Daily arrivals available |
+|---|---|---|---|---|
+| Vegetables | 516,978 | 45 | 197 | ~71% of rows |
+| Fruits | 77,482 | 20 | 128 | ~62% of rows |
+| Cereals & Others (cereals, pulses, spices, oil seeds, dry fruits) | 282,703 | 56 | 353 | ~58% of rows |
+
+The synthetic sample remains only for tests and for a fresh clone without data: on it the pipeline behaves as designed (e.g. Gradient Boosting beat both baselines on several series; High-risk days were followed by continued above-normal arrivals), but **those are pipeline checks, not findings about Karnataka markets**.
 
 ## 10. Limitations & assumptions
 - Risk score is a proxy; no verified food-waste data is used.

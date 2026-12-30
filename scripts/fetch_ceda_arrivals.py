@@ -46,6 +46,11 @@ CEDA_NAME_ALIASES = {
     "elephant yam(suran)/amorphophallus": "elephant yam (suran)",
     # CEDA's separate "Ladies Finger" entry has no quantities; its "Bhindi (Ladies Finger)" series does
     "ladies finger": "bhindi (ladies finger)",
+    # cereals / pulses / oil seeds whose names differ from the data.gov.in spelling
+    "paddy(common)": "paddy(dhan)(common)",
+    "red gram split/arhar dal/tur dal": "arhar dal (tur dal)",
+    "red gram/arhar/tur(whole)": "arhar (tur/red gram)(whole)",
+    "sunflower/sunflower seed": "sunflower",
 }
 # app canonical district -> CEDA (Census 2011) district id
 CEDA_DISTRICT_IDS = {
