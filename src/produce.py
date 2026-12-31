@@ -61,7 +61,7 @@ def filter_group(df: pd.DataFrame, section: str) -> pd.DataFrame:
     if df is None or df.empty or "commodity" not in df.columns:
         return df.iloc[0:0].copy() if df is not None else pd.DataFrame()
     lookup = {c: section_of(c) for c in df["commodity"].dropna().unique()}
-    return df[df["commodity"].map(lookup).eq(section)].copy()
+    return df[df["commodity"].map(lookup).eq(section)]   # boolean indexing already returns a copy
 
 
 # ---------------------------------------------------------------- per-commodity summaries (chart helpers)

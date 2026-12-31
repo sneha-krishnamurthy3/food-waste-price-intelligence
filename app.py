@@ -6,7 +6,7 @@ import streamlit as st
 from src import data_collection as dc
 from src import produce, state
 from src.config import DEFAULT_WEIGHTS
-from src.risk_scoring import LABELS
+from src.risk_scoring import LABELS, score_values
 
 st.set_page_config(page_title="Food Waste and Price Intelligence", page_icon="🌾", layout="wide")
 st.markdown("""<style>
@@ -132,8 +132,9 @@ if sel_c and sel_m:
         comp_sel = comp[cmask]
     else:
         cmask = comp_all["commodity"].isin(sel_c) & comp_all["market"].isin(sel_m) & comp_all["date"].between(d0, d1)
-        # weighted only for the filtered rows - keeps interactions fast and memory low
-        comp_sel = state.weighted_components(comp_all[cmask], w)
+        # weighted only for the filtered rows - keeps interactions fast and memory low (no extra copy)
+        comp_sel = comp_all[cmask]
+        comp_sel["risk_score"] = score_values(comp_sel, w)
 else:
     mask = pd.Series(False, index=prices.index)
     comp_sel = comp_all.iloc[0:0] if not synthetic else pd.DataFrame()

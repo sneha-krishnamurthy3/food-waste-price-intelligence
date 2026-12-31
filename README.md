@@ -124,20 +124,21 @@ Low < 0.33 ≤ Moderate < 0.60 ≤ High
 
 ### Performance & caching
 The full data set (~880k cleaned price rows, ~2.9M daily risk-component rows) is cached so the app stays responsive:
-- `src/state.py` keeps the cleaned data and the risk-component table in memory (keyed by a fingerprint of the raw files) and on disk in `data/processed/app_cache/` (Parquet). A cold start reads that cache in under a second; when a raw data file changes, the fingerprint changes and the cache rebuilds automatically.
-- `python -m scripts.build_cache` pre-builds that cache (about 50 s) — optional, handy before a demo or a deployment.
-- The SQLite warehouse behind SQL Explorer is saved once to `data/processed/app_cache/warehouse.sqlite` and reopened on later runs.
+- `src/state.py` keeps the cleaned data and the risk-component table in memory (keyed by a content fingerprint of the raw files) and on disk in `data/processed/app_cache/` (Parquet). A cold start reads that cache in under a second; when a raw data file changes, the fingerprint changes and the cache rebuilds automatically.
+- The committed cache stores repeated text columns as categoricals and numbers as float32 (about 40 MB on disk instead of ~160 MB, and much smaller in RAM). It is **prebuilt and committed** so Streamlit Community Cloud does not have to run the memory-heavy cleaning/scoring build on first load.
+- `python -m scripts.build_cache --sql` regenerates the Parquet cache, the SQLite warehouse and its gzipped copy (`warehouse.sqlite.gz`, ~36 MB) after a data refresh. The app restores the compressed warehouse in about 2 s instead of building it in memory.
+- The SQLite warehouse behind SQL Explorer is a star schema (`sql/01_schema.sql`) with analytical views (`sql/02_views.sql`); all 12 business questions live in `sql/03_analysis.sql`.
 - The risk-component maths in `src/risk_scoring.py` is vectorised (≈3× faster than scoring pair by pair).
 
-First run on a fresh clone (no cache yet): about a minute to build the cache; afterwards pages load in roughly 3–10 s.
+First load on a fresh clone (with the committed cache) takes about 5–15 s including the first SQL query; later interactions reuse in-memory state.
 
-### Deploy (Hugging Face Spaces / Docker)
-The repo ships a `Dockerfile` that runs the dashboard on port 7860 (the port Hugging Face Spaces expects):
+### Deploy (Streamlit Community Cloud / Docker / Hugging Face Spaces)
+**Live demo:** https://food-waste-and-price-intelligence.streamlit.app (Streamlit Community Cloud, deployed from `main` → `app.py`).
+The repo also ships a `Dockerfile` that runs the dashboard on port 7860 (the port Hugging Face Spaces expects):
 1. Create a free account at https://huggingface.co and a new **Docker** Space.
 2. Push this repository to the Space (or upload it), or run it anywhere Docker runs: `docker build -t mandi-app .` then `docker run -p 7860:7860 mandi-app`.
-3. First page load on the host builds the disk cache (~50 s); afterwards pages load in a few seconds.
 
-Hugging Face Spaces (free CPU tier, 16 GB RAM) is the recommended host: the pipeline peaks at roughly 1 GB of memory, so Streamlit Community Cloud's free tier is borderline. CI: `.github/workflows/tests.yml` runs `pytest -q` on every push.
+The committed cache keeps startup within the free-tier memory budget; after a data refresh, rebuild the cache with `python -m scripts.build_cache --sql` and commit the updated files. CI: `.github/workflows/tests.yml` runs `pytest -q` on every push.
 
 ### Tests
 `pytest -q` runs 25 tests: cleaning, AGMARKNET header mapping, error handling, risk bounds/behaviour on a constructed glut, forecasting hold-out, anomalies/insights, a test on the real data.gov.in record format, a price-only (no arrivals) test, the arrivals-file loader + district-arrivals merge, the live-fetch parser, the SQLite star schema + every catalog query, the fruit/vegetable grouping, and render tests of the 4 top-level pages (Overview, Vegetables, Fruits, Cereals & Others — rendering a page runs all of its tabs).

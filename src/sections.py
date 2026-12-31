@@ -44,6 +44,14 @@ def _validate_cached(comp: pd.DataFrame) -> pd.DataFrame:
     return validate(comp)
 
 
+def _latest(b: dict) -> pd.DataFrame:
+    """Latest-risk table for the current filters, computed once per rerun and reused by every tab."""
+    if "_latest_table" not in b:
+        comp = b.get("comp")
+        b["_latest_table"] = latest_risk(comp) if comp is not None and not comp.empty else pd.DataFrame()
+    return b["_latest_table"]
+
+
 SECTION_GUIDE = """
 | Tab | What it answers |
 |---|---|
@@ -92,7 +100,7 @@ def section_overview(b: dict, section: str) -> None:
                  hide_index=True, width="stretch")
 
     if comp is not None and not comp.empty:
-        latest = latest_risk(comp)
+        latest = _latest(b)
         if not latest.empty:
             rank = commodity_ranking(latest).head(6)
             st.subheader("Surplus-risk snapshot (latest)")
@@ -119,7 +127,7 @@ def dashboard(b: dict) -> None:
     if df.empty:
         st.info("No data for the current filters.")
         return
-    latest = latest_risk(comp) if not comp.empty else None
+    latest = _latest(b) if comp is not None and not comp.empty else None
     rank = commodity_ranking(latest) if latest is not None and not latest.empty else None
 
     c = st.columns(5, gap="small")
@@ -258,7 +266,7 @@ def surplus_risk(b: dict) -> None:
                    "skipped and weights are re-normalised. Daily arrivals are merged from the CEDA AGMARKNET mirror "
                    "(district totals, available up to 30 Oct 2025 and for the districts it covers); later dates and the "
                    "data.gov.in live snapshot carry prices only. The arrival component is enabled wherever arrivals exist.")
-    latest = latest_risk(comp)
+    latest = _latest(b)
     rank = commodity_ranking(latest)
 
     st.subheader("Commodity ranking")
@@ -466,7 +474,7 @@ def insights(b: dict) -> None:
     if b["comp"].empty or b["prices"].empty:
         st.info("No data for the current filters.")
         return
-    latest = latest_risk(b["comp"])
+    latest = _latest(b)
     rank = commodity_ranking(latest)
     ins = generate(b["prices"], latest, rank)
     st.caption("Short, rule-based recommendations. An insight appears only when its evidence threshold is met — e.g. "
@@ -496,9 +504,9 @@ def data_quality(b: dict) -> None:
     st.subheader("Arrivals coverage")
     st.caption("Arrival quantities come from the CEDA AGMARKNET mirror (daily district totals). The mirror ends on "
                "30 Oct 2025, so later dates carry prices only; this table shows how much of each year has arrivals.")
-    tmp = df.assign(year=df["date"].dt.year)
-    cov = tmp.groupby("year").agg(price_rows=("modal_price", "size"),
-                                  with_arrivals=("arrivals_tonnes", lambda s: int(s.notna().sum()))).reset_index()
+    has = df["arrivals_tonnes"].notna().rename("has_arr")
+    cov = (pd.DataFrame({"year": df["date"].dt.year, "has_arr": has})
+           .groupby("year").agg(price_rows=("has_arr", "size"), with_arrivals=("has_arr", "sum")).reset_index())
     cov["arrivals_%"] = (cov["with_arrivals"] / cov["price_rows"] * 100).round(1).astype(str) + "%"
     st.dataframe(cov.rename(columns={"year": "Year", "price_rows": "Price rows", "with_arrivals": "Rows with arrivals"}),
                  hide_index=True, width="stretch")
@@ -536,8 +544,8 @@ def sql_explorer(b: dict) -> None:
     def _warehouse(fingerprint: str, _prices, _rain):
         return sql_store.open_cached_database(state.CACHE_DIR / "warehouse.sqlite", fingerprint, _prices, _rain)
 
-    fingerprint = (f"{len(prices)}|{prices['date'].min()}|{prices['date'].max()}|"
-                   f"{prices['market'].nunique()}|{prices['commodity'].nunique()}|{len(rain)}")
+    # content-based key: matches the prebuilt warehouse shipped with the repo and rebuilds after data changes
+    fingerprint = state.warehouse_key()
     conn = _warehouse(fingerprint, prices, rain)
 
     tab_q, tab_schema, tab_run = st.tabs(["📋 Business questions", "🧱 Schema", "⌨️ Run your own SQL"], key="sql_tabs")

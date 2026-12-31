@@ -1,9 +1,12 @@
 """Shared app state: loading, cleaning and risk indicators (cached in memory and on disk).
 
-All heavy steps are cached by a fingerprint of the raw data files (name, size, modified time):
+All heavy steps are cached by a content fingerprint of the raw data files (identical in every clone):
 * interacting with the app reuses everything (no reload, no DataFrame re-hashing);
 * a cold start reads the pre-built disk cache (data/processed/app_cache) when it is up to date;
 * when a raw data file changes, the fingerprint changes and the cache rebuilds automatically.
+
+The cache stores repeated text columns as categoricals and numeric columns as float32 so the full
+dataset fits comfortably in memory on small free-tier hosts (Streamlit Community Cloud).
 """
 from __future__ import annotations
 
@@ -20,18 +23,41 @@ from .preprocessing import clean_prices, clean_rain
 from .risk_scoring import add_score, all_components
 
 CACHE_DIR = DATA_PROCESSED / "app_cache"
-CACHE_VERSION = 2   # bump when cleaning / component code changes in a way that alters the cached values
+CACHE_VERSION = 3   # bump when cleaning / component code / cache layout changes
+SQL_VERSION = "sql1"  # bump when sql/*.sql changes (rebuilds the shipped SQLite warehouse)
 
 
 def data_key() -> str:
-    """Fingerprint of the raw data files (changes whenever a file is added, replaced or rewritten)."""
+    """Content fingerprint of the raw data files (identical on every clone / platform).
+
+    Plain-text CSVs are hashed with LF newlines so a Windows checkout (core.autocrlf=true) and a
+    Linux container (Streamlit Cloud) produce the same key for the same committed data.
+    """
     files = sorted(p for p in DATA_RAW.iterdir() if p.is_file() and (
         p.suffix.lower() in (".csv", ".xls", ".xlsx") or p.name.lower().endswith(".csv.gz")))
     h = hashlib.md5()
     for f in files:
-        s = f.stat()
-        h.update(f"{f.name}|{s.st_size}|{s.st_mtime_ns}".encode())
+        h.update(f.name.encode())
+        raw = f.read_bytes()
+        if f.name.lower().endswith((".csv", ".xls", ".xlsx")):
+            raw = raw.replace(b"\r\n", b"\n")
+        h.update(hashlib.md5(raw).digest())
     return h.hexdigest()[:16] + f"-v{CACHE_VERSION}"
+
+
+def warehouse_key() -> str:
+    """Key for the SQLite warehouse shipped next to the app cache."""
+    return f"{data_key()}-{SQL_VERSION}"
+
+
+def _compact(df: pd.DataFrame) -> pd.DataFrame:
+    """Shrink a frame for storage / memory: float64 -> float32, repeated text -> categorical."""
+    out = df.copy()
+    for c in out.select_dtypes(include="float64").columns:
+        out[c] = out[c].astype("float32")
+    for c in out.select_dtypes(include=["object", "string"]).columns:
+        out[c] = out[c].astype("category")
+    return out
 
 
 def _read_cache(key: str):
@@ -42,9 +68,19 @@ def _read_cache(key: str):
         m = json.loads(meta.read_text(encoding="utf-8"))
         if m.get("key") != key:
             return None
-        prices = pd.read_parquet(CACHE_DIR / "prices.parquet")
-        rain = pd.read_parquet(CACHE_DIR / "rain.parquet")
-        comp = pd.read_parquet(CACHE_DIR / "components.parquet")
+        def read(name: str) -> pd.DataFrame:
+            frame = pd.read_parquet(CACHE_DIR / name)
+            try:  # Arrow keeps decompression buffers cached; hand them back before reading the next file
+                import pyarrow as pa
+                pa.default_memory_pool().release_unused()
+            except Exception:
+                pass
+            return frame
+
+        # Largest file first: releasing Arrow's buffers after each read keeps the peak low.
+        comp = read("components.parquet")
+        rain = read("rain.parquet")
+        prices = read("prices.parquet")
         return prices, rain, comp, m["report"], m["source"]
     except Exception:
         return None
@@ -55,15 +91,16 @@ def _write_cache(key: str, prices, rain, comp, report, source) -> None:
         tmp = CACHE_DIR.with_name(CACHE_DIR.name + "_tmp")
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True, exist_ok=True)
-        prices.to_parquet(tmp / "prices.parquet", index=False)
-        rain.to_parquet(tmp / "rain.parquet", index=False)
-        comp = comp.copy()
-        for c in comp.select_dtypes("float64").columns:   # float32 halves the cache size / memory
-            comp[c] = comp[c].astype("float32")
-        comp.to_parquet(tmp / "components.parquet", index=False)
+        _compact(prices).to_parquet(tmp / "prices.parquet", index=False)
+        _compact(rain).to_parquet(tmp / "rain.parquet", index=False)
+        _compact(comp).to_parquet(tmp / "components.parquet", index=False)
         (tmp / "meta.json").write_text(json.dumps({"key": key, "report": report, "source": source}), encoding="utf-8")
-        shutil.rmtree(CACHE_DIR, ignore_errors=True)
-        tmp.rename(CACHE_DIR)
+        # Move the four data files into place one by one (meta.json last) and keep the shipped SQL
+        # warehouse files that live in the same folder.
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        for name in ("prices.parquet", "rain.parquet", "components.parquet", "meta.json"):
+            (tmp / name).replace(CACHE_DIR / name)
+        shutil.rmtree(tmp, ignore_errors=True)
     except Exception:
         pass  # the cache is an optimisation only - never break the app if writing fails
 

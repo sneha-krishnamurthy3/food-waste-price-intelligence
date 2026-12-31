@@ -90,21 +90,28 @@ def score(comp: pd.DataFrame, weights: dict | None = None) -> pd.Series:
     return (num / den.replace(0, np.nan)).clip(0, 1)
 
 
-def add_score(comp: pd.DataFrame, weights: dict | None = None) -> pd.DataFrame:
-    """Return comp with a ``risk_score`` column for the given weights (vectorised over all rows).
+def score_values(comp: pd.DataFrame, weights: dict | None = None):
+    """Weighted risk score (0-1) for every row of comp, as a numpy array (no copy of comp).
 
     Components that are unavailable (NaN) for a row are skipped and the remaining weights re-normalised.
     """
     w = pd.Series(weights or DEFAULT_WEIGHTS)
     cols = list(w.index)
-    x = comp[cols].to_numpy(dtype=float)
-    wv = w.to_numpy(dtype=float)
+    # float32 keeps the temporary arrays small (important on free-tier hosts with little RAM)
+    x = comp[cols].to_numpy(dtype=np.float32, copy=True)
+    wv = w.to_numpy(dtype=np.float32)
     valid = ~np.isnan(x)
-    num = np.where(valid, x, 0.0) @ wv
-    den = valid.astype(float) @ wv
+    np.nan_to_num(x, copy=False, nan=0.0)
+    num = x @ wv
+    den = valid.astype(np.float32) @ wv
     den[den == 0] = np.nan
+    return np.clip(num / den, 0, 1)
+
+
+def add_score(comp: pd.DataFrame, weights: dict | None = None) -> pd.DataFrame:
+    """Return comp with a ``risk_score`` column for the given weights (vectorised over all rows)."""
     out = comp.copy()
-    out["risk_score"] = np.clip(num / den, 0, 1)
+    out["risk_score"] = score_values(comp, weights)
     return out
 
 
@@ -168,7 +175,8 @@ def latest_risk(comp: pd.DataFrame) -> pd.DataFrame:
     if comp.empty or not need <= set(comp.columns):
         return pd.DataFrame(columns=["date", "commodity", "market", "risk_score", "risk_category", "explanation"])
     obs = comp.dropna(subset=["modal_price", "risk_score"])
-    last = obs.sort_values("date").groupby(["commodity", "market"]).tail(1).copy()
+    # newest row per pair without sorting all 2.8M rows
+    last = obs.loc[obs.groupby(["commodity", "market"], observed=True)["date"].idxmax()].copy()
     last["risk_category"] = last["risk_score"].apply(categorise)
     last["explanation"] = last.apply(explain, axis=1)
     return last.sort_values("risk_score", ascending=False).reset_index(drop=True)
