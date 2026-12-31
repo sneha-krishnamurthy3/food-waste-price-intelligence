@@ -1,6 +1,10 @@
 # Food Waste and Price Intelligence
 **An AI-Assisted Agricultural Market Analysis and Early Warning System (Karnataka, India)**
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://food-waste-and-price-intelligence.streamlit.app)
+
+**▶️ Live demo:** https://food-waste-and-price-intelligence.streamlit.app
+
 Dayananda Sagar University · School of Engineering · Dept. of Computer Science & Technology
 Presented by **Sneha K (ENG23CT0020)** · Under the guidance of **Prof. Sayed Faizan**, Assistant Professor
 
